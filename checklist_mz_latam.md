@@ -1943,4 +1943,4 @@ Pedido del usuario: "en el PDF que descargo para hacer la presentación del cash
 ## 179. PDF del Cash: saldos en rojo / verde (29/11/2026)
 Pedido del usuario: "resaltar de rojo en negativo o en verde en positivo los saldos, tanto en real como simulado".
 - [x] En el PDF de presentación del Cash, los saldos se ven en verde si son positivos y en rojo si son negativos, en negrita: "Saldo acum." de Detalle semanal, y "Saldo real" y "Saldo c/ sim." de Cash con simulación.
-- [ ] Producción (con el OK del usuario).
+- [x] Producción (OK del usuario: "pasalo", 29/11 22:29).
