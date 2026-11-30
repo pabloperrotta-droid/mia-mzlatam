@@ -1938,4 +1938,4 @@ Pedido del usuario: "si no está abierto, la suma de todo lo que está cerrado. 
 Pedido del usuario: "en el PDF que descargo para hacer la presentación del cash, faltaría... agregar la tabla por semana, ¿cómo quedaría con el simulado?".
 - [x] Si hay líneas en Simulación, el PDF suma una hoja "CASH CON SIMULACIÓN": arriba ventas simuladas, costos simulados y saldo final real → con simulación; abajo la tabla semana por semana (como Detalle semanal) con Ingresos y Egresos ya con lo simulado, Saldo real y Saldo con simulación.
 - [x] Sin líneas simuladas el PDF queda igual que antes.
-- [ ] Producción (con el OK del usuario).
+- [x] Producción (OK del usuario: "subilo", 29/11 22:20).
