@@ -424,6 +424,8 @@ function PresentacionSlides({ data: n, refs: d }) {
     ),
   );
 }
+// Sección 179: saldos en verde (positivo) o rojo (negativo) en el PDF del Cash.
+const saldoColor = (v) => ({ texto: fmt(v), color: v < 0 ? RED : GREEN });
 function CashSlides({ data: n, refs: d }) {
   const c = Math.ceil(n.filasSemanales.length / 2),
     p = [n.filasSemanales.slice(0, c), n.filasSemanales.slice(c)],
@@ -570,7 +572,7 @@ function CashSlides({ data: n, refs: d }) {
             React.createElement(Tbl, {
               cols: ["SEMANA", "INGRESOS", "EGRESOS", "NETO", "SALDO ACUM."],
               widths: ["0.8fr", "1fr", "1fr", "0.9fr", "1fr"],
-              rows: g.map((S) => [S.semana, fmt(S.ingresos), fmt(S.egresos), fmt(S.neto), fmt(S.saldoAcum)]),
+              rows: g.map((S) => [S.semana, fmt(S.ingresos), fmt(S.egresos), fmt(S.neto), saldoColor(S.saldoAcum)]),
             }),
           ),
         ),
@@ -686,7 +688,7 @@ function CashSlides({ data: n, refs: d }) {
               React.createElement(Tbl, {
                 cols: ["SEMANA", "INGRESOS", "EGRESOS", "SALDO REAL", "SALDO C/ SIM."],
                 widths: ["0.8fr", "1fr", "1fr", "1fr", "1fr"],
-                rows: g.map((S) => [S.semana, fmt(S.ingresos), fmt(S.egresos), fmt(S.saldoReal), fmt(S.saldoSim)]),
+                rows: g.map((S) => [S.semana, fmt(S.ingresos), fmt(S.egresos), saldoColor(S.saldoReal), saldoColor(S.saldoSim)]),
               }),
             ),
           ),

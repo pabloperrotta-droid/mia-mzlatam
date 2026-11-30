@@ -178,13 +178,22 @@ function Tbl({ cols: n, rows: d, totalRow: c, widths: p }) {
             borderTop: "1px solid " + BORDER,
           },
         },
-        C.map((f, F) =>
-          React.createElement(
+        C.map((f, F) => {
+          // Sección 179: una celda puede venir con color ({ texto, color }), ej. saldos en rojo / verde.
+          const conColor = f && typeof f === "object" && !React.isValidElement(f) && "texto" in f;
+          return React.createElement(
             "div",
-            { key: F, style: { textAlign: F === 0 ? "left" : "right", color: TEXT, fontWeight: F === 0 ? 500 : 400 } },
-            f,
-          ),
-        ),
+            {
+              key: F,
+              style: {
+                textAlign: F === 0 ? "left" : "right",
+                color: conColor && f.color ? f.color : TEXT,
+                fontWeight: F === 0 ? 500 : conColor ? 700 : 400,
+              },
+            },
+            conColor ? f.texto : f,
+          );
+        }),
       ),
     ),
     c &&
