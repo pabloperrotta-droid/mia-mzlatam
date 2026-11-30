@@ -1927,3 +1927,9 @@ Pedido del usuario: "si aprieto el número de orden de compra, que me filtre por
 - [x] En la lista de Órdenes de Compra de la obra, el número de OC es un link: pasa a la solapa Costos, pone ese número en el buscador de sub obras (Sección 174) y lleva a la lista de sub obras.
 - [x] En la ventana "Orden de Compra …" (Ver sub obras), el nombre de cada sub obra es un link: cierra la ventana, pasa a Costos, filtra por ese nombre, abre la sub obra y la resalta en dorado unos segundos.
 - [x] Prueba automática. [ ] Producción (con el OK del usuario).
+
+## 177. Salidas Semanales: con la obra cerrada se ve la suma de la semana (29/11/2026)
+Pedido del usuario: "si no está abierto, la suma de todo lo que está cerrado. Y si lo abro, que me saque la suma, que solamente me ponga lo que está abierto".
+- [x] Obra cerrada: en cada semana donde algún proveedor tiene algo cargado se ve la suma (el mismo importe que entra en TOTAL SALIDAS SEMANALES, sin los tildados como pagados), en azul; un clic abre la obra.
+- [x] Obra abierta: esa suma no se muestra en la fila de la obra; se ven los importes de cada proveedor. Las semanas sin nada en proveedores siguen con la celda de la obra para cargar como antes.
+- [ ] Producción (con el OK del usuario).

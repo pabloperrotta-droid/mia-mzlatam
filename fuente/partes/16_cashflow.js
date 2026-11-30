@@ -2918,7 +2918,19 @@ function CashflowView({
                               background: "#FAFAF7",
                             },
                           },
-                          g
+                          // Sección 177: cerrado, muestra la suma de lo cargado en sus proveedores esa semana (abierto,
+                          // la suma no se repite: se ve en cada proveedor).
+                          !j && s.proveedores.some((p) => (Number(LeRaw[p.id + "|" + Q]) || 0) !== 0)
+                            ? React.createElement(
+                                "div",
+                                {
+                                  onClick: () => K((x) => ({ ...x, [s.ccId]: true })),
+                                  title: "Suma de los proveedores de esta obra en la semana (lo mismo que entra en el total; sin los tildados como pagados). Abrí la obra para ver o cambiar cada uno.",
+                                  style: { textAlign: "right", fontSize: 12, fontWeight: 700, color: NAVY, cursor: "pointer", fontVariantNumeric: "tabular-nums" },
+                                },
+                                fmt(Do(s, Q)),
+                              )
+                            : g
                             ? React.createElement(MilesInput, {
                                 className: "cf-cell-input",
                                 style: { ...go, textAlign: "right", fontSize: 11.5, fontWeight: 700 },
