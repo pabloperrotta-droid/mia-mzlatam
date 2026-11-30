@@ -528,7 +528,7 @@ function CashflowView({
       se(null));
   }
   const [Ot, no] = useState(false),
-    Kt = useRef(Array.from({ length: 6 }, () => React.createRef())).current,
+    Kt = useRef(Array.from({ length: 7 }, () => React.createRef())).current,
     ae = useMemo(() => generarSemanas(oo, semanasDeCashflow(oo)), [oo]),
     regMap = useMemo(() => regaliasPorSemana(d, ae), [d, ae]),
     Qt = useMemo(() => {
@@ -1217,6 +1217,8 @@ function CashflowView({
       topSalidasPendientes: Q,
       // Sección 178: el mismo detalle semanal con el cash simulado (solo si hay líneas simuladas).
       haySimulacion: qt.length > 0,
+      // Sección 180: qué se simula (cliente, venta y markup de cada línea).
+      lineasSim: qt.map((l) => ({ nombre: l.nombre || "(sin nombre)", venta: ventaBaseLineaSimulada(l), markup: Number(l.markup) || 0 })),
       filasSimuladas: ae.map((J, fe) => {
         const ing = eo[fe].ingresos + (Mo[J] || 0),
           egr = eo[fe].egresos + (CoSim[J] || 0);

@@ -661,11 +661,29 @@ function CashSlides({ data: n, refs: d }) {
       ),
       React.createElement(SlideFooter, { n: 5 }),
     ),
-    // Sección 178: cómo queda el cash con la simulación (pedido del usuario, 29/11/2026).
+    // Sección 180: qué se está simulando (cliente, venta y markup).
     n.haySimulacion &&
       React.createElement(
         "div",
         { ref: d[5], style: slideFrame },
+        React.createElement(SlideHeader, { title: "SIMULACIÓN", subtitle: "Ventas que se simulan en el cash" }),
+        React.createElement(
+          "div",
+          { style: { padding: "20px 48px 0", maxWidth: 760 } },
+          React.createElement(Tbl, {
+            cols: ["CLIENTE", "VENTA", "MARKUP"],
+            widths: ["1.6fr", "1fr", "0.6fr"],
+            rows: (n.lineasSim || []).map((l) => [l.nombre, fmt(l.venta), l.markup ? l.markup + "%" : "—"]),
+            totalRow: ["TOTAL", fmt((n.lineasSim || []).reduce((t, l) => t + l.venta, 0)), ""],
+          }),
+        ),
+        React.createElement(SlideFooter, { n: 6 }),
+      ),
+    // Sección 178: cómo queda el cash con la simulación (pedido del usuario, 29/11/2026).
+    n.haySimulacion &&
+      React.createElement(
+        "div",
+        { ref: d[6], style: slideFrame },
         React.createElement(SlideHeader, {
           title: "CASH CON SIMULACIÓN",
           subtitle:
@@ -693,7 +711,7 @@ function CashSlides({ data: n, refs: d }) {
             ),
           ),
         ),
-        React.createElement(SlideFooter, { n: 6 }),
+        React.createElement(SlideFooter, { n: 7 }),
       ),
   );
 }

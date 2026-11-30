@@ -1944,3 +1944,8 @@ Pedido del usuario: "en el PDF que descargo para hacer la presentación del cash
 Pedido del usuario: "resaltar de rojo en negativo o en verde en positivo los saldos, tanto en real como simulado".
 - [x] En el PDF de presentación del Cash, los saldos se ven en verde si son positivos y en rojo si son negativos, en negrita: "Saldo acum." de Detalle semanal, y "Saldo real" y "Saldo c/ sim." de Cash con simulación.
 - [x] Producción (OK del usuario: "pasalo", 29/11 22:29).
+
+## 180. PDF del Cash: qué se está simulando (29/11/2026)
+Pedido del usuario: "En la simulación poneme qué estoy simulando... resumido: un listado del cliente, la venta y el markup nada más".
+- [x] Si hay líneas simuladas, antes de "Cash con simulación" el PDF trae la hoja "SIMULACIÓN": tabla Cliente · Venta · Markup (una fila por línea) y el total de venta.
+- [ ] Producción (con el OK del usuario).
