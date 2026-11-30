@@ -426,7 +426,10 @@ function PresentacionSlides({ data: n, refs: d }) {
 }
 function CashSlides({ data: n, refs: d }) {
   const c = Math.ceil(n.filasSemanales.length / 2),
-    p = [n.filasSemanales.slice(0, c), n.filasSemanales.slice(c)];
+    p = [n.filasSemanales.slice(0, c), n.filasSemanales.slice(c)],
+    fs = n.filasSimuladas || [],
+    cs = Math.ceil(fs.length / 2),
+    ps = [fs.slice(0, cs), fs.slice(cs)];
   return React.createElement(
     "div",
     { style: { position: "fixed", top: 0, left: -2e4, zIndex: -1 } },
@@ -656,5 +659,39 @@ function CashSlides({ data: n, refs: d }) {
       ),
       React.createElement(SlideFooter, { n: 5 }),
     ),
+    // Sección 178: cómo queda el cash con la simulación (pedido del usuario, 29/11/2026).
+    n.haySimulacion &&
+      React.createElement(
+        "div",
+        { ref: d[5], style: slideFrame },
+        React.createElement(SlideHeader, {
+          title: "CASH CON SIMULACIÓN",
+          subtitle:
+            "Ventas simuladas " +
+            fmt(n.totalVentasSim) +
+            " · costos simulados " +
+            fmt(n.totalCostosSim) +
+            " · saldo final: real " +
+            fmt(n.saldoFinal) +
+            " → con simulación " +
+            fmt(n.saldoFinalSim),
+        }),
+        React.createElement(
+          "div",
+          { style: { display: "flex", gap: 20, padding: "20px 48px 0" } },
+          ps.map((g, C) =>
+            React.createElement(
+              "div",
+              { key: C, style: { flex: 1 } },
+              React.createElement(Tbl, {
+                cols: ["SEMANA", "INGRESOS", "EGRESOS", "SALDO REAL", "SALDO C/ SIM."],
+                widths: ["0.8fr", "1fr", "1fr", "1fr", "1fr"],
+                rows: g.map((S) => [S.semana, fmt(S.ingresos), fmt(S.egresos), fmt(S.saldoReal), fmt(S.saldoSim)]),
+              }),
+            ),
+          ),
+        ),
+        React.createElement(SlideFooter, { n: 6 }),
+      ),
   );
 }

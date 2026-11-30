@@ -528,7 +528,7 @@ function CashflowView({
       se(null));
   }
   const [Ot, no] = useState(false),
-    Kt = useRef(Array.from({ length: 5 }, () => React.createRef())).current,
+    Kt = useRef(Array.from({ length: 6 }, () => React.createRef())).current,
     ae = useMemo(() => generarSemanas(oo, semanasDeCashflow(oo)), [oo]),
     regMap = useMemo(() => regaliasPorSemana(d, ae), [d, ae]),
     Qt = useMemo(() => {
@@ -1215,8 +1215,18 @@ function CashflowView({
       bancos: R,
       topIngresosPendientes: j,
       topSalidasPendientes: Q,
+      // Sección 178: el mismo detalle semanal con el cash simulado (solo si hay líneas simuladas).
+      haySimulacion: qt.length > 0,
+      filasSimuladas: ae.map((J, fe) => {
+        const ing = eo[fe].ingresos + (Mo[J] || 0),
+          egr = eo[fe].egresos + (CoSim[J] || 0);
+        return { semana: semanaLabelCorta(J), ingresos: ing, egresos: egr, neto: ing - egr, saldoReal: vo[fe], saldoSim: Yo[fe] };
+      }),
+      totalVentasSim: ae.reduce((J, fe) => J + (Mo[fe] || 0), 0),
+      totalCostosSim: ae.reduce((J, fe) => J + (CoSim[fe] || 0), 0),
+      saldoFinalSim: Yo.length > 0 ? Yo[Yo.length - 1] : Number(nt) || 0,
     };
-  }, [ae, eo, vo, nt, Ee, qo, ao, Fo, Wt, F, re, Le]);
+  }, [ae, eo, vo, nt, Ee, qo, ao, Fo, Wt, F, re, Le, qt, Mo, CoSim, Yo]);
   async function Zo() {
     if (!(window.html2canvas && window.jspdf)) {
       alert("No se pudo cargar el generador de PDF. Probá recargar la página.");
