@@ -553,6 +553,7 @@ function SubobraRow({
   adicional: adic,
   esAdicionalNuevo: esNuevo,
   obraKey: obraKeyOC,
+  onFiltrarOC,
 }) {
   const esMZ = /^MZ/.test(normOC(n.ordenCompra)),
     [A, k] = useState(false),
@@ -645,7 +646,17 @@ function SubobraRow({
                 ? ""
                 : "Fecha no reconocida: se atribuye al mes de la obra, no al mes que corresponde",
           },
-          n.ordenCompra || "—",
+          onFiltrarOC && n.ordenCompra
+            ? React.createElement(
+                "span",
+                {
+                  onClick: onFiltrarOC,
+                  title: "Ver en Costos las sub obras con la orden de compra " + n.ordenCompra,
+                  style: { cursor: "pointer", color: NAVY, textDecoration: "underline", textDecorationColor: "#C9C3B3", textUnderlineOffset: 3 },
+                },
+                n.ordenCompra,
+              )
+            : n.ordenCompra || "—",
           !esNuevo &&
             !fechaEsValida(n.fecha) &&
             React.createElement("span", { style: { color: RED, fontWeight: 700 } }, " ⚠"),

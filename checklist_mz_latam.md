@@ -1921,3 +1921,9 @@ Pedido del usuario: "Cuando busco por subobra, que también me deje buscar por n
 Encontrado en el chequeo del 27/11: desde la Sección 168 cada corrida del proceso duraba 6 h y GitHub la cortaba como "cancelada" (los oídos de la base dejaban el proceso abierto), así que no se volvía a lanzar sola: quedaban huecos de 3 a 4 horas sin proceso (pedidos y botones de Xubio sin atender, sin respaldo por hora, pasada de las 18 hs atrasada: 19:56 el 26/11). El 27/11 a las 11:19 no había proceso corriendo: se relanzó a mano.
 - [x] Al terminar de vigilar (5 h 45 min) el proceso se cierra solo y el workflow se vuelve a lanzar enseguida.
 - [x] Producción (OK del usuario: "pasalo y revisa que no se rompa nada ni se pierdan datos", 27/11 13:19).
+
+## 176. Órdenes de compra cliqueables (29/11/2026)
+Pedido del usuario: "si aprieto el número de orden de compra, que me filtre por ese número de orden de compra. Y si aprieto en el título de la subobra, que me vaya directamente a la subobra esa".
+- [x] En la lista de Órdenes de Compra de la obra, el número de OC es un link: pasa a la solapa Costos, pone ese número en el buscador de sub obras (Sección 174) y lleva a la lista de sub obras.
+- [x] En la ventana "Orden de Compra …" (Ver sub obras), el nombre de cada sub obra es un link: cierra la ventana, pasa a Costos, filtra por ese nombre, abre la sub obra y la resalta en dorado unos segundos.
+- [x] Prueba automática. [ ] Producción (con el OK del usuario).

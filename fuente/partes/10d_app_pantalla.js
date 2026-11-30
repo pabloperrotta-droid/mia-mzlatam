@@ -1779,7 +1779,19 @@
                               borderTop: "1px solid " + BORDER,
                             },
                           },
-                          React.createElement("div", null, e.nombre),
+                          React.createElement(
+                            "div",
+                            {
+                              onClick: () => {
+                                const sc = (costoSubobrasMap[Zo.k] || [])[e.idx];
+                                s(null);
+                                irASubObra(Zo.k, e.nombre, sc ? subCostoKey(Zo.k, sc.id) : null);
+                              },
+                              title: "Ir a la sub obra " + e.nombre + " (solapa Costos)",
+                              style: { cursor: "pointer", color: NAVY, textDecoration: "underline", textDecorationColor: "#C9C3B3", textUnderlineOffset: 3 },
+                            },
+                            e.nombre,
+                          ),
                           React.createElement(
                             "div",
                             null,
@@ -4473,6 +4485,7 @@ Esta acción se puede deshacer con el botón "Deshacer" del menú (salvo las fac
                                                       s: ie,
                                                       adicional: adicRow,
                                                       obraKey: t,
+                                                      onFiltrarOC: qe ? () => irASubObra(t, qe) : void 0,
                                                       onSave: (je) => editarOrdenCompra(t, Fe, je),
                                                       onDelete: () => borrarOrdenCompra(t, Fe),
                                                       readOnly: !Rt,
@@ -6210,7 +6223,7 @@ Esta acción se puede deshacer con el botón "Deshacer" del menú (salvo las fac
                                             },
                                             React.createElement(
                                               "div",
-                                              { style: { fontSize: 11, fontWeight: 700, color: MUTED } },
+                                              { id: "subobras-" + t, style: { fontSize: 11, fontWeight: 700, color: MUTED, scrollMarginTop: 140 } },
                                               "SUB OBRAS (COSTOS)",
                                             ),
                                             React.createElement(
@@ -6456,10 +6469,12 @@ Esta acción se puede deshacer con el botón "Deshacer" del menú (salvo las fac
                                                           "div",
                                                           {
                                                             key: z,
+                                                            id: "subobra-" + z,
                                                             style: {
                                                               border: "1px solid " + BORDER,
                                                               borderRadius: 8,
                                                               overflow: "hidden",
+                                                              scrollMarginTop: 140,
                                                             },
                                                           },
                                                           React.createElement(

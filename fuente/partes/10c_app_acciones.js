@@ -587,6 +587,23 @@ Esta acción no se puede deshacer con el botón "Deshacer".`,
       }),
       _t("Importó PDF de orden de compra " + t + " en " + e + " (" + a.length + " sub obra(s))"));
   }
+  // Sección 176: desde las Órdenes de Compra ir a las sub obras (solapa Costos): filtra por OC o por nombre y, si se
+  // eligió una sub obra puntual, la abre y la muestra.
+  function irASubObra(obraK, filtro, subK) {
+    ae("costos");
+    Yn((x) => ({ ...x, [obraK]: filtro || "" }));
+    subK && yn((x) => ({ ...x, [subK]: true }));
+    setTimeout(() => {
+      const el = document.getElementById(subK ? "subobra-" + subK : "subobras-" + obraK);
+      if (!el) return;
+      el.scrollIntoView({ behavior: "smooth", block: "start" });
+      if (subK) {
+        el.style.transition = "box-shadow .3s";
+        el.style.boxShadow = "0 0 0 3px " + GOLD;
+        setTimeout(() => (el.style.boxShadow = "none"), 2200);
+      }
+    }, 250);
+  }
   function agregarAdicionalSubObra(e, t, o) {
     const a = Number(o.monto) || 0,
       r = (costoSubobrasMap[e] || [])[t] || {},
