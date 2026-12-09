@@ -1957,4 +1957,4 @@ Entre las 11:07 y las 11:58 una pantalla de MIA con los datos del 4/12 (pestaña
 ## 181. Pantalla sin usar 10 minutos: se vuelve a cargar (09/12/2026)
 Pedido del usuario: "si queda en desuso luego de 10 min, volver a cargarla".
 - [x] Si pasan más de 10 minutos sin tocar la pantalla (mouse, teclado, scroll), al volver a usarla MIA se recarga antes de dejar cargar nada. También si la pestaña estuvo en segundo plano más de 10 minutos o la computadora se suspendió (el reloj salta).
-- [ ] Producción (con el OK del usuario).
+- [x] Producción (OK del usuario: "SI OK", 09/12 15:12).
