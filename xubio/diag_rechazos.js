@@ -16,29 +16,23 @@ async function abrir(col, id) {
 (async () => {
   const viejos = [];
   for (const d of ["2026-12-04", "2026-12-05", "2026-12-06", "2026-12-07", "2026-12-08"]) viejos.push([d, await abrir("respaldosDiarios", d)]);
-  const curPS = ((await db.doc("app/st_pagosSemanales").get()).data() || {}).v || [];
-  const qaPS = ((await db.doc("qa_app/st_pagosSemanales").get()).data() || {}).v || [];
-  const qmap = new Map(qaPS.map((l) => [l.id, l]));
-  const vmaps = viejos.map(([d, g]) => [d, new Map(((g("st_pagosSemanales") || {}).v || []).map((l) => [l.id, h(l)]))]);
-  let igual = 0, viejo = 0, nuevo = 0; const deDia = {};
-  curPS.forEach((l) => {
-    const q = qmap.get(l.id); if (!q) return;
-    if (h(q) === h(l)) return igual++;
-    const hl = h(l); const m = vmaps.find(([, mp]) => mp.get(l.id) === hl);
-    if (m) { viejo++; deDia[m[0]] = (deDia[m[0]] || 0) + 1; } else nuevo++;
-  });
-  const nuevas = curPS.filter((l) => !qmap.has(l.id)).length;
-  const borradas = qaPS.filter((l) => !curPS.some((x) => x.id === l.id));
-  const borradasViejas = borradas.filter((l) => !vmaps[0][1].has(l.id)).length;
-  n(`PAGOS: comunes iguales a QA06 ${igual} · distintas: versión vieja ${viejo} ${JSON.stringify(deDia)} / versión nueva (editada hoy) ${nuevo} · líneas nuevas ${nuevas} · faltan ${borradas.length} (creadas después del 04/12: ${borradasViejas})`);
-  for (const id of ["state", "st_pagosMap", "st_proveedoresMap", "st_cfIngresosValores"]) {
-    const cur = (await db.doc("app/" + id).get()).data() || {}, qa = (await db.doc("qa_app/" + id).get()).data() || {};
-    const A = cur.v !== undefined ? cur.v : cur, B = qa.v !== undefined ? qa.v : qa;
-    const out = [];
-    Object.keys({ ...A, ...B }).filter((k) => k !== "__sello" && h(A[k]) !== h(B[k])).forEach((k) => {
-      const m = viejos.find(([, g]) => { const o = g(id) || {}; const O = o.v !== undefined ? o.v : o; return h(O[k]) === h(A[k]); });
-      out.push(k.slice(0, 22) + "→" + (m ? "viejo " + m[0].slice(5) : "nuevo"));
+  const sub = (o, ruta) => ruta.reduce((x, k) => (x == null ? x : x[k]), o);
+  const items = (x) => (Array.isArray(x) ? Object.fromEntries(x.map((it, i) => [(it && (it.id || it.nombre || it.proveedor || it.key)) || "#" + i, it])) : x || {});
+  const casos = [["state", ["obras"]], ["state", ["reglasProveedoresPago"]], ["state", ["proveedoresCatalogo"]], ["state", ["registros"]], ["state", ["cambiosFinancieros"]], ["state", ["subobrasMap"]], ["state", ["costoSubobrasMap"]]];
+  const pm = (await db.doc("app/st_pagosMap").get()).data() || {};
+  Object.keys(pm.v || {}).forEach((k) => casos.push(["st_pagosMap", ["v", k]]));
+  casos.push(["st_proveedoresMap", ["v", "SKINKO|PORTAL SALTA"]]);
+  for (const [doc, ruta] of casos) {
+    const cur = items(sub((await db.doc("app/" + doc).get()).data(), ruta)), qa = items(sub((await db.doc("qa_app/" + doc).get()).data(), ruta));
+    if (h(cur) === h(qa)) continue;
+    const vs = viejos.map(([d, g]) => [d, items(sub(g(doc) || {}, ruta[0] === "v" && !(g(doc) || {}).v ? ruta.slice(1) : ruta))]);
+    let viejo = 0, nuevo = 0, falta = 0, agregado = 0;
+    Object.keys({ ...cur, ...qa }).forEach((k) => {
+      if (h(cur[k]) === h(qa[k])) return;
+      if (cur[k] === undefined) return falta++;
+      if (qa[k] === undefined) return agregado++;
+      vs.some(([, v]) => h(v[k]) === h(cur[k])) ? viejo++ : nuevo++;
     });
-    n(id + ": " + out.slice(0, 30).join(", "));
+    n(`${doc}/${ruta.join("/").slice(0, 30)}: ${Object.keys(cur).length}/${Object.keys(qa).length} · viejo ${viejo} · editado ${nuevo} · faltan ${falta} · agregados ${agregado}`);
   }
 })().catch((e) => { console.error(e); process.exit(1); });
