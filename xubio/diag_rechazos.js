@@ -1,38 +1,44 @@
-// SOLO LECTURA. Solo cantidades y horas.
+// SOLO LECTURA. Solo cantidades.
 const zlib = require("zlib");
 const crypto = require("crypto");
 const admin = require("firebase-admin");
 admin.initializeApp({ credential: admin.credential.applicationDefault(), projectId: "mzlatam-app" });
 const db = admin.firestore();
 const n = (s) => console.log("::notice::" + s);
-const ar = (ms) => (ms ? new Date(ms - 3 * 3600 * 1000).toISOString().slice(5, 16).replace("T", " ") : "-");
 const h = (o) => crypto.createHash("md5").update(JSON.stringify(o === undefined ? null : o)).digest("hex");
-async function abrir(ref) {
+async function abrir(col, id) {
+  const ref = db.collection(col).doc(id);
   const partes = (await ref.collection("partes").get()).docs.sort((a, b) => +a.id - +b.id);
   const j = JSON.parse(zlib.gunzipSync(Buffer.from(partes.map((x) => x.get("datos")).join(""), "base64")).toString("utf8"));
   const app = (j.colecciones || {}).app || {};
-  return (id) => { const a = app[id]; return a ? (a.datos || a) : null; };
-}
-function comp(a, b) {
-  // a, b: objetos; cuenta claves de primer nivel (y dentro de "v" si es objeto) distintas
-  const A = a && a.v !== undefined ? a.v : a, B = b && b.v !== undefined ? b.v : b;
-  if (Array.isArray(A) || Array.isArray(B)) return `lista ${(A || []).length}/${(B || []).length}`;
-  const ks = new Set([...Object.keys(A || {}), ...Object.keys(B || {})].filter((k) => k !== "__sello"));
-  let dif = 0, soloA = 0, soloB = 0; const difk = [];
-  ks.forEach((k) => { const x = (A || {})[k], y = (B || {})[k]; if (x === undefined) soloB++; else if (y === undefined) soloA++; else if (h(x) !== h(y)) { dif++; difk.push(k); } });
-  return `claves ${Object.keys(A || {}).length}/${Object.keys(B || {}).length} distintas ${dif} solo-ahora ${soloA} solo-antes ${soloB}`;
+  return (k) => { const a = app[k]; return a ? (a.datos || a) : null; };
 }
 (async () => {
-  const h11 = await abrir(db.collection("respaldosHorarios").doc("2026-12-09_11"));
-  const d09 = await abrir(db.collection("respaldosDiarios").doc("2026-12-09"));
-  for (const id of ["state", "st_pagosMap", "st_proveedoresMap", "st_cfIngresosValores", "st_pagosSemanales"]) {
-    const cur = (await db.doc("app/" + id).get()).data();
-    const qa = (await db.doc("qa_app/" + id).get()).data();
-    n(`${id}: ahora vs 11:07 → ${comp(cur, h11(id))} || ahora vs QA06 → ${comp(cur, qa)} || 11:07 vs diario02:42 → ${comp(h11(id), d09(id))}`);
+  const viejos = [];
+  for (const d of ["2026-12-04", "2026-12-05", "2026-12-06", "2026-12-07", "2026-12-08"]) viejos.push([d, await abrir("respaldosDiarios", d)]);
+  const curPS = ((await db.doc("app/st_pagosSemanales").get()).data() || {}).v || [];
+  const qaPS = ((await db.doc("qa_app/st_pagosSemanales").get()).data() || {}).v || [];
+  const qmap = new Map(qaPS.map((l) => [l.id, l]));
+  const vmaps = viejos.map(([d, g]) => [d, new Map(((g("st_pagosSemanales") || {}).v || []).map((l) => [l.id, h(l)]))]);
+  let igual = 0, viejo = 0, nuevo = 0; const deDia = {};
+  curPS.forEach((l) => {
+    const q = qmap.get(l.id); if (!q) return;
+    if (h(q) === h(l)) return igual++;
+    const hl = h(l); const m = vmaps.find(([, mp]) => mp.get(l.id) === hl);
+    if (m) { viejo++; deDia[m[0]] = (deDia[m[0]] || 0) + 1; } else nuevo++;
+  });
+  const nuevas = curPS.filter((l) => !qmap.has(l.id)).length;
+  const borradas = qaPS.filter((l) => !curPS.some((x) => x.id === l.id));
+  const borradasViejas = borradas.filter((l) => !vmaps[0][1].has(l.id)).length;
+  n(`PAGOS: comunes iguales a QA06 ${igual} · distintas: versión vieja ${viejo} ${JSON.stringify(deDia)} / versión nueva (editada hoy) ${nuevo} · líneas nuevas ${nuevas} · faltan ${borradas.length} (creadas después del 04/12: ${borradasViejas})`);
+  for (const id of ["state", "st_pagosMap", "st_proveedoresMap", "st_cfIngresosValores"]) {
+    const cur = (await db.doc("app/" + id).get()).data() || {}, qa = (await db.doc("qa_app/" + id).get()).data() || {};
+    const A = cur.v !== undefined ? cur.v : cur, B = qa.v !== undefined ? qa.v : qa;
+    const out = [];
+    Object.keys({ ...A, ...B }).filter((k) => k !== "__sello" && h(A[k]) !== h(B[k])).forEach((k) => {
+      const m = viejos.find(([, g]) => { const o = g(id) || {}; const O = o.v !== undefined ? o.v : o; return h(O[k]) === h(A[k]); });
+      out.push(k.slice(0, 22) + "→" + (m ? "viejo " + m[0].slice(5) : "nuevo"));
+    });
+    n(id + ": " + out.slice(0, 30).join(", "));
   }
-  const st = (await db.doc("app/state").get()).data() || {}, st11 = h11("state") || {};
-  const dk = Object.keys({ ...st, ...st11 }).filter((k) => k !== "__sello" && h(st[k]) !== h(st11[k]));
-  n("state claves distintas vs 11:07: " + dk.join(", "));
-  const err = (await db.collection("erroresGuardado").where("fecha", ">=", Date.now() - 6 * 3600 * 1000).get()).docs.map((d) => d.data());
-  n("ERRORES: " + err.map((e) => ar(e.fecha) + " rol " + (e.rol || "?") + " pantalla " + String(e.pantalla || e.miPantalla || "").slice(0, 12) + " campos " + Object.keys(e).join("/")).join(" | "));
 })().catch((e) => { console.error(e); process.exit(1); });
