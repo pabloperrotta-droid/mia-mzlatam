@@ -20,7 +20,7 @@ concurrency:
 jobs:
   procesar:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -37,7 +37,7 @@ jobs:
           if [ -z "$SA" ] || [ -z "$XUBIO_CLIENT_ID" ] || [ -z "$XUBIO_SECRET_ID" ]; then echo "Faltan secretos del repo"; exit 1; fi
           printf '%s' "$SA" > "$RUNNER_TEMP/sa.json"
           export GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/sa.json"
-          MAIL_ADMIN="${{ github.event.inputs.mail }}" node xubio/diag_rechazos.js
+          MODO="${{ github.event.inputs.mail }}" node xubio/diag_rechazos.js
       - name: Borrar credenciales temporales
         if: always()
         run: rm -f "$RUNNER_TEMP/sa.json"
