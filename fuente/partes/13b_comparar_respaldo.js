@@ -160,7 +160,7 @@ function CompararRespaldoPanel({ onClose, db, pagos, setPagos }) {
         const m = await db.collection("respaldosManuales").get();
         m.docs.forEach((d) => {
           const x = d.data() || {};
-          l.push({ id: "m:" + d.id, tipo: "manual", fecha: d.id.slice(0, 10), creado: x.creado, texto: "Copia antes de restaurar · " + new Date(x.creado || 0).toLocaleString("es-AR", { timeZone: "America/Argentina/Buenos_Aires" }) + (x.usuario ? " · " + x.usuario : "") });
+          l.push({ id: "m:" + d.id, tipo: "manual", fecha: d.id.slice(0, 10), creado: x.creado, texto: (x.motivo || "Copia antes de restaurar") + " · " + new Date(x.creado || 0).toLocaleString("es-AR", { timeZone: "America/Argentina/Buenos_Aires" }) + (x.usuario ? " · " + x.usuario : "") });
         });
       } catch {}
       try {
@@ -195,7 +195,15 @@ function CompararRespaldoPanel({ onClose, db, pagos, setPagos }) {
       } else if (f.tipo === "manual") {
         const txt = await leerRespaldoManual(db, f.id.slice(2)),
           d = JSON.parse(txt);
-        setBase({ fuente: f, pagos: d.pagosSemanales || [], estado: null, facturas: d.facturas || null, texto: txt });
+        if (d && d.colecciones) {
+          // Sección 182: copia guardada con el formato del respaldo (puede traer solo algunos documentos).
+          const { estado } = estadoDeRespaldo(d),
+            appAhora = {};
+          (await db.collection("app").get()).docs.forEach((x) => (appAhora[x.id] = { datos: x.data() }));
+          const ahora = estadoDeRespaldo({ colecciones: { app: appAhora } }).estado,
+            soloEstas = Object.fromEntries(Object.keys(estado).map((k) => [k, ahora[k]]));
+          setBase({ fuente: f, pagos: estado.pagosSemanales || [], estado, facturas: null, estadoAhora: soloEstas, texto: txt });
+        } else setBase({ fuente: f, pagos: d.pagosSemanales || [], estado: null, facturas: d.facturas || null, texto: txt });
       } else {
         const d = (await db.collection("historial").doc(f.fecha).get()).data() || {};
         setBase({ fuente: f, pagos: d.pagosSemanales || [], estado: null, facturas: d.facturas || null });
@@ -217,6 +225,31 @@ function CompararRespaldoPanel({ onClose, db, pagos, setPagos }) {
       return r;
     }, [base]);
   const conf = (txt) => window.confirm(txt);
+  // Sección 182: las diferencias en Excel (pedido del usuario: "mandame en excel lo que hice hoy que no se guardó").
+  const descargarExcel = () => {
+    if (!dif || !window.XLSX) return;
+    const CAMPOS = [["semana", "Semana"], ["centroCosto", "Centro de costo"], ["subObra", "Sub obra"], ["imputacion", "Imputación"], ["proveedorPago", "Proveedor"], ["factura", "Factura"], ["importe", "Importe final"], ["importeBruto", "Importe bruto"], ["diegoLevy", "Diego Levy"], ["efectivo", "Efectivo"], ["transferencia", "Transferencia"], ["echeq", "E-cheq"], ["observaciones", "Observaciones"], ["cuit", "CUIT"], ["razonSocial", "Razón social"]];
+    const conocidos = new Set(CAMPOS.map(([k]) => k));
+    const fila = (l) => {
+      const o = Object.fromEntries(CAMPOS.map(([k, t]) => [t, l[k] == null ? "" : typeof l[k] === "object" ? textoEstable(l[k]) : l[k]]));
+      Object.entries(l).forEach(([k, v]) => {
+        if (conocidos.has(k) || k === "id" || /pdf/i.test(k) || v == null || typeof v === "object") return;
+        o[k] = v;
+      });
+      return o;
+    };
+    const wb = XLSX.utils.book_new(),
+      hoja = (filas, nombre) => XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(filas.length ? filas : [{ "": "Nada" }]), nombre);
+    hoja(dif.borradas.map(fila), "Estaban y ya no están");
+    hoja(
+      dif.cambiadas.flatMap((c) => c.campos.map((k) => ({ ...fila(c.ahora), "Campo que cambió": k, "En la copia": mostrar(k, c.antes[k]), Ahora: mostrar(k, c.ahora[k]) }))),
+      "Cambiadas",
+    );
+    hoja(dif.agregadas.map(fila), "Están ahora y no estaban");
+    otros && hoja(otros.map((o) => ({ Parte: o.clave, Detalle: o.detalle })), "Otras partes");
+    const out = XLSX.write(wb, { type: "array", bookType: "xlsx" });
+    ofrecerDescarga("diferencias_pagos_" + base.fuente.id.slice(2) + ".xlsx", new Blob([out], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" }));
+  };
   const quien = (l) => [l.proveedorPago || l.proveedor || "(sin proveedor)", l.factura ? "FC " + l.factura : "", l.subObra || l.centroCosto || ""].filter(Boolean).join(" · ");
   const mostrar = (k, v) => {
     if (v === undefined || v === null || v === "") return "—";
@@ -282,6 +315,7 @@ function CompararRespaldoPanel({ onClose, db, pagos, setPagos }) {
                     dif.cambiadas.length + " líneas cambiadas · " + dif.borradas.length + " borradas · " + dif.agregadas.length + " agregadas",
                   ),
               nTotal > 0 && React.createElement("button", { onClick: restaurarTodo, style: { ...smallBtnGhost, color: RED, borderColor: RED } }, "Volver TODO Pagos a ese respaldo"),
+              nTotal > 0 && React.createElement("button", { onClick: descargarExcel, style: smallBtnGhost, title: "Las líneas de Pagos que difieren entre ese respaldo y ahora, en un Excel" }, "Descargar diferencias en Excel"),
               base &&
                 base.texto &&
                 React.createElement(

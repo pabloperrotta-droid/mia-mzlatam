@@ -1958,3 +1958,9 @@ Entre las 11:07 y las 11:58 una pantalla de MIA con los datos del 4/12 (pestaña
 Pedido del usuario: "si queda en desuso luego de 10 min, volver a cargarla".
 - [x] Si pasan más de 10 minutos sin tocar la pantalla (mouse, teclado, scroll), al volver a usarla MIA se recarga antes de dejar cargar nada. También si la pestaña estuvo en segundo plano más de 10 minutos o la computadora se suspendió (el reloj salta).
 - [ ] Producción (con el OK del usuario).
+
+## 182. Comparar con respaldo: copias con formato de respaldo y diferencias en Excel (09/12/2026)
+Pedido del usuario: "mandame en excel lo que hice hoy que no se guardó... en pagos cargaste estos pagos".
+- [x] Comparar con respaldo lee también las copias guardadas con el formato del respaldo (ej. "antes-de-copiar-QA-2026-12-09"), comparando solo los documentos que trae la copia. El nombre de cada copia muestra su motivo.
+- [x] Botón "Descargar diferencias en Excel": hojas "Estaban y ya no están" (en la copia y no ahora), "Cambiadas" (campo por campo: en la copia / ahora), "Están ahora y no estaban" y "Otras partes".
+- [ ] Producción (con el OK del usuario).
