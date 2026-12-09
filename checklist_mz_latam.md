@@ -1949,3 +1949,12 @@ Pedido del usuario: "resaltar de rojo en negativo o en verde en positivo los sal
 Pedido del usuario: "En la simulación poneme qué estoy simulando... resumido: un listado del cliente, la venta y el markup nada más".
 - [x] Si hay líneas simuladas, antes de "Cash con simulación" el PDF trae la hoja "SIMULACIÓN": tabla Cliente · Venta · Markup (una fila por línea) y el total de venta.
 - [x] Producción (OK del usuario: "pasalo", 29/11 22:43).
+
+## Incidente 09/12/2026: una pantalla atrasada pisó Producción
+Entre las 11:07 y las 11:58 una pantalla de MIA con los datos del 4/12 (pestaña o computadora que quedó abierta/suspendida y dejó de recibir novedades) guardó encima de Producción: faltaban 46 líneas de Pagos (44 creadas después del 4/12), 5 volvieron a su versión del 4/12, sub obras de 2 obras y 3 reglas de proveedores volvieron atrás. A las 11:12 quedó un error de guardado (rol Pablo · Admin); el reintento entró y el aviso desapareció.
+- [x] Con el pedido del usuario ("producción tiene que estar como QA"), a las 12:24 se copiaron de QA (copia de Producción de las 06:02) a Producción: st_pagosSemanales, st_pagosMap, st_proveedoresMap, st_cfIngresosValores y state. Antes se guardó Producción en respaldosManuales/antes-de-copiar-QA-2026-12-09. Verificado: los 5 documentos quedaron iguales a QA. Facturas, OC, eCheqs y el resto no se tocaron. Lo cargado hoy después de las 06:02 lo vuelve a cargar el usuario.
+
+## 181. Pantalla sin usar 10 minutos: se vuelve a cargar (09/12/2026)
+Pedido del usuario: "si queda en desuso luego de 10 min, volver a cargarla".
+- [x] Si pasan más de 10 minutos sin tocar la pantalla (mouse, teclado, scroll), al volver a usarla MIA se recarga antes de dejar cargar nada. También si la pestaña estuvo en segundo plano más de 10 minutos o la computadora se suspendió (el reloj salta).
+- [ ] Producción (con el OK del usuario).

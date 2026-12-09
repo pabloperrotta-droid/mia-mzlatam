@@ -248,6 +248,45 @@ function App({ sesion = null } = {}) {
     rehaciendoRef = useRef(false),
     [avisoDeshacer, setAvisoDeshacer] = useState(null);
   puedeGuardarRef.current = puedeGuardar;
+  // Sección 181 (09/12/2026): una pantalla que quedó sin usar más de 10 minutos (o la computadora suspendida) se
+  // vuelve a cargar antes de dejar cargar nada. El 09/12 una pestaña con los datos del 4/12 guardó encima de lo bueno.
+  useEffect(() => {
+    if (typeof window === "undefined" || window.__MIA_SIN_RECARGA_INACTIVA__) return;
+    const LIMITE = 10 * 60 * 1000;
+    let ultimo = Date.now(),
+      tick = Date.now(),
+      recargando = false;
+    const recargar = (motivo) => {
+      if (recargando) return;
+      recargando = true;
+      try {
+        sessionStorage.setItem("miaRecargaInactiva", motivo);
+      } catch {}
+      window.location.reload();
+    };
+    const actividad = () => {
+      const ahora = Date.now();
+      if (ahora - ultimo > LIMITE) return recargar("inactiva");
+      ultimo = ahora;
+    };
+    const visible = () => document.visibilityState === "visible" && Date.now() - ultimo > LIMITE && recargar("inactiva");
+    // Si la computadora se suspendió, el reloj salta: también se recarga.
+    const iv = setInterval(() => {
+      const ahora = Date.now();
+      if (ahora - tick > LIMITE) return recargar("suspendida");
+      tick = ahora;
+    }, 30 * 1000);
+    const eventos = ["mousedown", "mousemove", "keydown", "touchstart", "wheel", "scroll"];
+    eventos.forEach((ev) => window.addEventListener(ev, actividad, true));
+    document.addEventListener("visibilitychange", visible);
+    window.addEventListener("focus", visible);
+    return () => {
+      clearInterval(iv);
+      eventos.forEach((ev) => window.removeEventListener(ev, actividad, true));
+      document.removeEventListener("visibilitychange", visible);
+      window.removeEventListener("focus", visible);
+    };
+  }, []);
   // Sección 147: Admin y Comercial pueden eliminar; los roles creados, salvo que se les destilde "Puede eliminar".
   PERMISO_ELIMINAR.ok = ct === "admin" || ct === "comercial" || (ct === "custom" && !!so && so.puedeEliminar !== false);
   // Rol actual para las notas de Fallas de guardado (las funciones que quedan de la primera carga veían el rol viejo).
