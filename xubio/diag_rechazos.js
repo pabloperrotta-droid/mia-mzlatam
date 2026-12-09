@@ -1,24 +1,32 @@
-// SOLO LECTURA. Imprime solo nombres de documentos, horas, tamaños y si coinciden (ningún dato del negocio).
-const crypto = require("crypto");
+// SOLO LECTURA. Solo cantidades, tamaños y horas.
+const zlib = require("zlib");
 const admin = require("firebase-admin");
 admin.initializeApp({ credential: admin.credential.applicationDefault(), projectId: "mzlatam-app" });
 const db = admin.firestore();
 const n = (s) => console.log("::notice::" + s);
 const ar = (ms) => (ms ? new Date(ms - 3 * 3600 * 1000).toISOString().slice(5, 16).replace("T", " ") : "-");
-const h = (o) => crypto.createHash("md5").update(JSON.stringify(o || null)).digest("hex").slice(0, 6);
+function resumen(ps, pm) {
+  // ps: st_pagosSemanales, pm: st_pagosMap
+  const out = [];
+  const forma = (o, prof = 0) => (o && typeof o === "object" ? (Array.isArray(o) ? "[" + o.length + "]" : "{" + Object.keys(o).length + "}") : typeof o);
+  out.push("ps " + Object.keys(ps || {}).map((k) => k + forma(ps[k])).join(",").slice(0, 160));
+  out.push("pm " + Object.keys(pm || {}).map((k) => k + forma(pm[k])).join(",").slice(0, 160));
+  return out.join(" ; ");
+}
+async function abrir(ref) {
+  const m = (await ref.get()).data();
+  const partes = (await ref.collection("partes").get()).docs.sort((a, b) => +a.id - +b.id);
+  const j = JSON.parse(zlib.gunzipSync(Buffer.from(partes.map((x) => x.get("datos")).join(""), "base64")).toString("utf8"));
+  const app = (j.colecciones || {}).app || {};
+  const g = (id) => (app[id] && (app[id].datos || app[id])) || null;
+  return { creado: m.creado, ps: g("st_pagosSemanales"), pm: g("st_pagosMap") };
+}
 (async () => {
-  const prd = (await db.collection("app").get()).docs, qa = (await db.collection("qa_app").get()).docs;
-  const q = Object.fromEntries(qa.map((d) => [d.id, d]));
-  n("APP PRD vs QA: " + prd.sort((a, b) => b.updateTime.toMillis() - a.updateTime.toMillis()).map((d) => `${d.id} ${ar(d.updateTime.toMillis())} ${Math.round(JSON.stringify(d.data()).length / 1024)}KB ${q[d.id] ? (h(d.data()) === h(q[d.id].data()) ? "=" : "≠QA(" + Math.round(JSON.stringify(q[d.id].data()).length / 1024) + "KB " + ar(q[d.id].updateTime.toMillis()) + ")") : "noQA"}`).join(" | "));
-  const c = await db.doc("qa_app/copiaDeProduccion").get();
-  n("QA copiada: " + (c.exists ? ar(c.get("copiado")) : "nunca"));
-  const desde = Date.now() - 30 * 3600 * 1000;
-  const reg = (await db.collection("registros").where("fecha", ">=", desde).get()).docs.map((d) => d.data()).sort((a, b) => a.fecha - b.fecha);
-  n(`REGISTROS 30h (${reg.length}): ` + reg.slice(-25).map((r) => ar(r.fecha) + " " + (r.rol || "") + " " + String(r.accion || r.tipo || "").slice(0, 30)).join(" | "));
-  const man = (await db.collection("respaldosManuales").get()).docs.map((d) => ({ id: d.id, ...d.data() })).sort((a, b) => (b.creado || 0) - (a.creado || 0));
-  n("MANUALES: " + man.slice(0, 5).map((m) => m.id + " " + ar(m.creado) + " " + String(m.motivo || "").slice(0, 40)).join(" | "));
-  const err = (await db.collection("erroresGuardado").where("fecha", ">=", desde).get()).docs.map((d) => d.data());
-  n(`ERRORES 30h: ${err.length} ` + err.slice(-8).map((e) => ar(e.fecha) + " " + (e.ambiente || "") + " " + String(e.motivo || "").slice(0, 40)).join(" | "));
-  const hs = (await db.collection("respaldosHorarios").orderBy("fecha", "desc").limit(30).get()).docs;
-  n("HORARIOS: " + hs.map((d) => d.id.slice(5) + "(" + Math.round((d.get("bytesComprimido") || 0) / 1024) + "K)").join(" "));
+  const cur = { ps: (await db.doc("app/st_pagosSemanales").get()).data(), pm: (await db.doc("app/st_pagosMap").get()).data() };
+  const qa = { ps: (await db.doc("qa_app/st_pagosSemanales").get()).data(), pm: (await db.doc("qa_app/st_pagosMap").get()).data() };
+  n("PRD AHORA: " + resumen(cur.ps, cur.pm));
+  n("QA 06:02: " + resumen(qa.ps, qa.pm));
+  for (const id of ["2026-12-09_11", "2026-12-08_23", "2026-12-08_18"]) {
+    try { const b = await abrir(db.collection("respaldosHorarios").doc(id)); n(`H ${id} (${ar(b.creado)}): ` + resumen(b.ps, b.pm)); } catch (e) { n("H " + id + " ERROR " + e.message); }
+  }
 })().catch((e) => { console.error(e); process.exit(1); });
