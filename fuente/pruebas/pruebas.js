@@ -653,6 +653,20 @@ prueba("Sub obras: el buscador encuentra por nombre o por número de orden de co
   assert.strictEqual(f.subObraCoincideBusqueda({ nombre: "X" }, "2640000546"), false);
 });
 
+prueba("Pagos: filtros por número de factura y por importe", () => {
+  const l = { factura: "00002-00000022", importe: 1276550, importeBruto: 1055000, transferencia: 1276550, efectivo: 0 };
+  assert.strictEqual(f.lineaCoincideFiltrosPago(l, { factura: "22" }), true);
+  assert.strictEqual(f.lineaCoincideFiltrosPago(l, { factura: "00000022" }), true);
+  assert.strictEqual(f.lineaCoincideFiltrosPago(l, { factura: "23" }), false);
+  assert.strictEqual(f.lineaCoincideFiltrosPago({ factura: "falta fc" }, { factura: "falta" }), true);
+  assert.strictEqual(f.lineaCoincideFiltrosPago(l, { importe: "1.055.000" }), true);
+  assert.strictEqual(f.lineaCoincideFiltrosPago(l, { importe: "1276" }), true);
+  assert.strictEqual(f.lineaCoincideFiltrosPago(l, { importe: "999" }), false);
+  assert.strictEqual(f.lineaCoincideFiltrosPago({ importe: 338800.5 }, { importe: "338.800,50" }), true);
+  assert.strictEqual(f.lineaCoincideFiltrosPago(l, { factura: "22", importe: "1.055.000" }), true);
+  assert.strictEqual(f.lineaCoincideFiltrosPago(l, {}), true);
+});
+
 prueba("Cuentas en los importes: =13.000/4, mitad y mitad, porcentajes", () => {
   assert.strictEqual(f.evaluarCuenta("=13.000/4"), 3250);
   assert.strictEqual(f.evaluarCuenta("=454.960/2"), 227480);

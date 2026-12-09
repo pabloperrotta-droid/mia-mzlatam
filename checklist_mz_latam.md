@@ -1958,3 +1958,9 @@ Entre las 11:07 y las 11:58 una pantalla de MIA con los datos del 4/12 (pestaña
 Pedido del usuario: "si queda en desuso luego de 10 min, volver a cargarla".
 - [x] Si pasan más de 10 minutos sin tocar la pantalla (mouse, teclado, scroll), al volver a usarla MIA se recarga antes de dejar cargar nada. También si la pestaña estuvo en segundo plano más de 10 minutos o la computadora se suspendió (el reloj salta).
 - [x] Producción (OK del usuario: "SI OK", 09/12 15:12).
+
+## 183. Pagos: filtros por factura e importe, y varias fechas / meses (09/12/2026)
+Pedido del usuario: "agregar los filtros de número de factura y por importe en la parte de pagos. También que se pueda seleccionar más de un mes y más de una fecha".
+- [x] Campos "N° factura" (contiene el número; 22 encuentra 00002-00000022) e "Importe" (cualquiera de los importes de la línea: final, bruto, efectivo, transferencia, e-cheq o Levy; con parte del número, o exacto si tiene decimales). Se combinan con la vista elegida y con el buscador de proveedor; la ✕ los borra.
+- [x] "Por fecha pagada": en vez de una sola fecha, un desplegable con tildes por mes (mes entero) y por fecha, más "Todas" y "Ninguna". Descargar y los PDF usan las líneas visibles, como antes.
+- [x] Prueba automática. [ ] Producción (con el OK del usuario).

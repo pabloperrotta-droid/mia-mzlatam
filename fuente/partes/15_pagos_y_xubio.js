@@ -1,3 +1,98 @@
+// Sección 183: filtros de Pagos por número de factura (contiene) y por importe (cualquiera de los importes de la
+// línea contiene esos dígitos; con decimales, tiene que coincidir).
+function lineaCoincideFiltrosPago(l, { factura, importe }) {
+  const f = String(factura || "").trim();
+  if (f) {
+    const df = f.replace(/\D/g, ""),
+      fl = String(l.factura || "");
+    const ok = df ? fl.replace(/\D/g, "").includes(df.replace(/^0+/, "") || "0") || fl.replace(/\D/g, "").includes(df) : normalizarTexto(fl).includes(normalizarTexto(f));
+    if (!ok) return false;
+  }
+  const t = String(importe || "").trim();
+  if (t) {
+    const campos = ["importe", "importeBruto", "efectivo", "transferencia", "echeq", "diegoLevy"].map((k) => Number(l[k]) || 0).filter((x) => x);
+    const conDec = /,\d/.test(t),
+      num = parseFloat(t.replace(/\./g, "").replace(",", "."));
+    if (conDec && !isNaN(num)) return campos.some((x) => Math.abs(x - num) < 0.005);
+    const d = t.replace(/\D/g, "");
+    if (!d) return true;
+    return campos.some((x) => String(Math.round(x)).includes(d));
+  }
+  return true;
+}
+// Sección 183: elegir varias fechas pagadas, o meses enteros.
+function FiltroFechasPago({ grupos, sel, onChange }) {
+  const [abierto, setAbierto] = useState(false),
+    ref = useRef(null);
+  useEffect(() => {
+    if (!abierto) return;
+    const fuera = (e) => ref.current && !ref.current.contains(e.target) && setAbierto(false);
+    document.addEventListener("mousedown", fuera);
+    return () => document.removeEventListener("mousedown", fuera);
+  }, [abierto]);
+  const set = new Set(sel || []),
+    alternar = (fs, poner) => {
+      const x = new Set(set);
+      fs.forEach((f) => (poner ? x.add(f) : x.delete(f)));
+      onChange(Array.from(x));
+    },
+    mesesTodos = grupos.filter((g) => g.fechas.every((f) => set.has(f))),
+    texto = !set.size
+      ? "Elegí fechas o meses"
+      : mesesTodos.length && mesesTodos.reduce((t, g) => t + g.fechas.length, 0) === set.size
+        ? mesesTodos.map((g) => g.label).join(", ")
+        : set.size === 1
+          ? fechaConGuiones([...set][0])
+          : set.size + " fechas";
+  return React.createElement(
+    "div",
+    { ref, style: { position: "relative" } },
+    React.createElement(
+      "button",
+      { onClick: () => setAbierto(!abierto), style: { ...inputStyle, width: 210, textAlign: "left", cursor: "pointer", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }, title: texto },
+      texto,
+      " ▾",
+    ),
+    abierto &&
+      React.createElement(
+        "div",
+        { style: { position: "absolute", top: "100%", left: 0, zIndex: 30, background: "#fff", border: "1px solid " + BORDER, borderRadius: 8, boxShadow: CARD_SHADOW, padding: 8, width: 240, maxHeight: 360, overflowY: "auto", marginTop: 4 } },
+        React.createElement(
+          "div",
+          { style: { display: "flex", justifyContent: "space-between", marginBottom: 6 } },
+          React.createElement("button", { onClick: () => onChange(grupos.flatMap((g) => g.fechas)), style: { ...smallBtnGhost, padding: "2px 8px", fontSize: 11 } }, "Todas"),
+          React.createElement("button", { onClick: () => onChange([]), style: { ...smallBtnGhost, padding: "2px 8px", fontSize: 11 } }, "Ninguna"),
+        ),
+        [...grupos].reverse().map((g) => {
+          const n = g.fechas.filter((f) => set.has(f)).length;
+          return React.createElement(
+            "div",
+            { key: g.key, style: { marginBottom: 6 } },
+            React.createElement(
+              "label",
+              { style: { display: "flex", gap: 6, alignItems: "center", fontWeight: 700, fontSize: 12.5, color: NAVY, cursor: "pointer" } },
+              React.createElement("input", {
+                type: "checkbox",
+                checked: n === g.fechas.length,
+                ref: (el) => el && (el.indeterminate = n > 0 && n < g.fechas.length),
+                onChange: (e) => alternar(g.fechas, e.target.checked),
+              }),
+              g.label,
+              React.createElement("span", { style: { fontWeight: 400, color: MUTED, fontSize: 11 } }, "(mes entero)"),
+            ),
+            g.fechas.map((f) =>
+              React.createElement(
+                "label",
+                { key: f, style: { display: "flex", gap: 6, alignItems: "center", fontSize: 12, padding: "2px 0 2px 20px", cursor: "pointer" } },
+                React.createElement("input", { type: "checkbox", checked: set.has(f), onChange: (e) => alternar([f], e.target.checked) }),
+                fechaConGuiones(f),
+              ),
+            ),
+          );
+        }),
+      ),
+  );
+}
 // Sección 172: proveedor con exclusión de retenciones (tilde "Sin retenciones" en la tabla de Proveedores de Pagos):
 // no se le calcula retención, sea cual sea la regla de MAT / MO / Factura A. Se busca por nombre y, si no, por CUIT.
 function proveedorSinRetenciones(filas, nombre, cuits) {
@@ -761,7 +856,10 @@ function PagosView({
     },
     [nt, H] = useState("vacias"),
     [buscaProv, setBuscaProv] = useState(""),
-    [Ee, Nt] = useState(""),
+    // Sección 183: "Por fecha pagada" admite varias fechas (y meses enteros): lista de fechas elegidas.
+    [Ee, Nt] = useState([]),
+    [busqFacturaPag, setBusqFacturaPag] = useState(""),
+    [busqImportePag, setBusqImportePag] = useState(""),
     [qt, po] = useState(false),
     [oo, Eo] = useState(false),
     [Oo, Bo] = useState(null),
@@ -2216,8 +2314,10 @@ Revisá las que hayan quedado marcadas en rojo fuerte (Cliente, Centro de Costo,
           : nt === "vacias"
             ? (l = n.filter((I) => !I.fechaPagado && I.sePaga === "SI"))
             : nt === "fecha"
-              ? (l = Ee ? n.filter((I) => I.fechaPagado === Ee) : [])
+              ? (l = Ee.length ? n.filter((I) => Ee.includes(I.fechaPagado)) : [])
               : (l = n),
+        (busqFacturaPag.trim() || busqImportePag.trim()) &&
+          (l = l.filter((I) => lineaCoincideFiltrosPago(I, { factura: busqFacturaPag, importe: busqImportePag }))),
         busqPag.trim() &&
           (l = l.filter((I) => {
             const q = normalizarTexto(busqPag);
@@ -2245,7 +2345,7 @@ Revisá las que hayan quedado marcadas en rojo fuerte (Cliente, Centro de Costo,
             })),
         l
       );
-    }, [n, nt, Ee, Oo, w, ordPag, busqPag, mesPag, ordPag && ordPag.key === "xubio" ? xubioSt.version : 0]),
+    }, [n, nt, Ee, Oo, w, ordPag, busqPag, busqFacturaPag, busqImportePag, mesPag, ordPag && ordPag.key === "xubio" ? xubioSt.version : 0]),
     v = useMemo(() => {
       const l = n.filter((me) => !me.fechaPagado && me.sePaga === "SI" && (me.cliente || "").trim()),
         I = /* @__PURE__ */ new Map();
@@ -2787,18 +2887,27 @@ Revisá las que hayan quedado marcadas en rojo fuerte (Cliente, Centro de Costo,
           React.createElement("option", { value: "fecha" }, "Por fecha pagada"),
           React.createElement("option", { value: "todas" }, "Todas las líneas"),
         ),
-        nt === "fecha" &&
+        nt === "fecha" && React.createElement(FiltroFechasPago, { grupos: sn, sel: Ee, onChange: Nt }),
+        // Sección 183: filtros por número de factura y por importe.
+        React.createElement("input", {
+          placeholder: "N° factura",
+          value: busqFacturaPag,
+          onChange: (l) => setBusqFacturaPag(l.target.value),
+          title: "Muestra las líneas cuya factura contiene este número (ej. 22 o 00002-00000022)",
+          style: { ...inputStyle, width: 110 },
+        }),
+        React.createElement("input", {
+          placeholder: "Importe",
+          value: busqImportePag,
+          onChange: (l) => setBusqImportePag(l.target.value),
+          title: "Muestra las líneas con este importe (final, bruto, efectivo, transferencia, e-cheq o Levy). Podés poner parte del número.",
+          style: { ...inputStyle, width: 110 },
+        }),
+        (busqFacturaPag || busqImportePag) &&
           React.createElement(
-            "select",
-            { style: { ...inputStyle, width: 190 }, value: Ee, onChange: (l) => Nt(l.target.value) },
-            React.createElement("option", { value: "" }, "Elegí una fecha"),
-            sn.map((l) =>
-              React.createElement(
-                "optgroup",
-                { key: l.key, label: l.label },
-                l.fechas.map((I) => React.createElement("option", { key: I, value: I }, fechaConGuiones(I))),
-              ),
-            ),
+            "button",
+            { onClick: () => (setBusqFacturaPag(""), setBusqImportePag("")), style: smallBtnGhost, title: "Quitar los filtros de factura e importe" },
+            React.createElement(X, { size: 12, style: { verticalAlign: "-2px" } }),
           ),
         React.createElement(
           "button",
