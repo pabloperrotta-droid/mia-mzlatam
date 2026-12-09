@@ -1,32 +1,37 @@
-// SOLO LECTURA. Solo cantidades, tamaños y horas.
+// SOLO LECTURA. Solo cantidades y horas.
 const zlib = require("zlib");
+const crypto = require("crypto");
 const admin = require("firebase-admin");
 admin.initializeApp({ credential: admin.credential.applicationDefault(), projectId: "mzlatam-app" });
 const db = admin.firestore();
 const n = (s) => console.log("::notice::" + s);
 const ar = (ms) => (ms ? new Date(ms - 3 * 3600 * 1000).toISOString().slice(5, 16).replace("T", " ") : "-");
-function resumen(ps, pm) {
-  // ps: st_pagosSemanales, pm: st_pagosMap
-  const out = [];
-  const forma = (o, prof = 0) => (o && typeof o === "object" ? (Array.isArray(o) ? "[" + o.length + "]" : "{" + Object.keys(o).length + "}") : typeof o);
-  out.push("ps " + Object.keys(ps || {}).map((k) => k + forma(ps[k])).join(",").slice(0, 160));
-  out.push("pm " + Object.keys(pm || {}).map((k) => k + forma(pm[k])).join(",").slice(0, 160));
-  return out.join(" ; ");
-}
+const h = (o) => crypto.createHash("md5").update(JSON.stringify(o)).digest("hex");
 async function abrir(ref) {
   const m = (await ref.get()).data();
   const partes = (await ref.collection("partes").get()).docs.sort((a, b) => +a.id - +b.id);
   const j = JSON.parse(zlib.gunzipSync(Buffer.from(partes.map((x) => x.get("datos")).join(""), "base64")).toString("utf8"));
-  const app = (j.colecciones || {}).app || {};
-  const g = (id) => (app[id] && (app[id].datos || app[id])) || null;
-  return { creado: m.creado, ps: g("st_pagosSemanales"), pm: g("st_pagosMap") };
+  const a = ((j.colecciones || {}).app || {}).st_pagosSemanales;
+  return { creado: m.creado, v: ((a && (a.datos || a)) || {}).v || [] };
 }
 (async () => {
-  const cur = { ps: (await db.doc("app/st_pagosSemanales").get()).data(), pm: (await db.doc("app/st_pagosMap").get()).data() };
-  const qa = { ps: (await db.doc("qa_app/st_pagosSemanales").get()).data(), pm: (await db.doc("qa_app/st_pagosMap").get()).data() };
-  n("PRD AHORA: " + resumen(cur.ps, cur.pm));
-  n("QA 06:02: " + resumen(qa.ps, qa.pm));
-  for (const id of ["2026-12-09_11", "2026-12-08_23", "2026-12-08_18"]) {
-    try { const b = await abrir(db.collection("respaldosHorarios").doc(id)); n(`H ${id} (${ar(b.creado)}): ` + resumen(b.ps, b.pm)); } catch (e) { n("H " + id + " ERROR " + e.message); }
+  const cur = ((await db.doc("app/st_pagosSemanales").get()).data() || {}).v || [];
+  const ids = new Set(cur.map((l) => l.id)), hc = new Map(cur.map((l) => [l.id, h(l)]));
+  n(`PRD ahora: ${cur.length} líneas · sello ${String(((await db.doc("app/st_pagosSemanales").get()).data() || {}).__sello || "").slice(0, 40)}`);
+  const hs = (await db.collection("respaldosHorarios").orderBy("fecha", "desc").limit(30).get()).docs;
+  const out = [];
+  for (const d of hs) {
+    try {
+      const b = await abrir(d.ref);
+      const bi = new Set(b.v.map((l) => l.id));
+      const faltan = b.v.filter((l) => !ids.has(l.id)).length, sobran = cur.filter((l) => !bi.has(l.id)).length;
+      const iguales = b.v.filter((l) => hc.get(l.id) === h(l)).length;
+      out.push(`${d.id.slice(5)}: ${b.v.length} (faltan hoy ${faltan}, de más ${sobran}, idénticas ${iguales})`);
+    } catch (e) { out.push(d.id + " ERR"); }
   }
+  for (let i = 0; i < out.length; i += 8) n("H " + out.slice(i, i + 8).join(" | "));
+  const ds = (await db.collection("respaldosDiarios").orderBy("fecha", "desc").limit(8).get()).docs;
+  const o2 = [];
+  for (const d of ds) { try { const b = await abrir(d.ref); const bi = new Set(b.v.map((l) => l.id)); o2.push(`${d.id.slice(5)}(${ar(b.creado)}): ${b.v.length} faltan ${b.v.filter((l) => !ids.has(l.id)).length} de más ${cur.filter((l) => !bi.has(l.id)).length} idénticas ${b.v.filter((l) => hc.get(l.id) === h(l)).length}`); } catch (e) { o2.push(d.id + " ERR"); } }
+  n("D " + o2.join(" | "));
 })().catch((e) => { console.error(e); process.exit(1); });
