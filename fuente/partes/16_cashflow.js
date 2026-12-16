@@ -458,6 +458,8 @@ function CashflowView({
     [de, Bt] = useState(""),
     [Ft, Xe] = useState(""),
     [rt, Ct] = useState(""),
+    // Sección 184: clic en una semana ordena las filas de mayor a menor por esa semana (por solapa).
+    [ordSem, setOrdSem] = useState({}),
     [kt, Oe] = useState(null),
     [jt, q] = useState("");
   function Ae(s, b) {
@@ -916,6 +918,9 @@ function CashflowView({
       }),
       R
     );
+  }
+  function alternarOrdSem(tab, sem) {
+    setOrdSem((x) => ({ ...x, [tab]: x[tab] === sem ? null : sem }));
   }
   function Do(s, b) {
     const R = Number(Le[s.ccId + "|" + b]) || 0,
@@ -1526,7 +1531,9 @@ function CashflowView({
                       "div",
                       {
                         key: s,
-                        style: {
+                        onClick: () => alternarOrdSem("ingresos", s),
+                        title: ordSem.ingresos === s ? "Ordenado de mayor a menor por esta semana (clic para volver al orden normal)" : "Ordenar de mayor a menor por esta semana",
+                        style: { cursor: "pointer",
                           ...G,
                           padding: "8px 6px",
                           fontSize: 11,
@@ -1537,7 +1544,7 @@ function CashflowView({
                           borderRight: "1px solid " + BORDER,
                         },
                       },
-                      semanaLabelCorta(s),
+                      semanaLabelCorta(s), ordSem.ingresos === s ? " ▼" : "",
                     ),
                   ),
                   React.createElement(
@@ -1611,7 +1618,7 @@ function CashflowView({
                       ),
                     ),
                   ),
-                  oe.map((s, b) => {
+                  ordenarPorSemana(oe, (c) => Number(PRaw[c + "|" + ordSem.ingresos]) || 0, ordSem.ingresos).map((s, b) => {
                     const R = b % 2 === 1 ? ZEBRA : "#fff";
                     return React.createElement(
                       React.Fragment,
@@ -1729,7 +1736,7 @@ function CashflowView({
                       }),
                     );
                   }),
-                  ot.map((s, b) => {
+                  ordenarPorSemana(ot, (c) => Number(FRaw[c.id + "|" + ordSem.ingresos]) || 0, ordSem.ingresos).map((s, b) => {
                     const R = yo(F, s.id),
                       j = s.importe - R,
                       Q = s.obraFinalizada,
@@ -1965,7 +1972,9 @@ function CashflowView({
                   "div",
                   {
                     key: s,
-                    style: {
+                    onClick: () => alternarOrdSem("ingresos", s),
+                    title: ordSem.ingresos === s ? "Ordenado de mayor a menor por esta semana (clic para volver al orden normal)" : "Ordenar de mayor a menor por esta semana",
+                    style: { cursor: "pointer",
                       ...G,
                       padding: "8px 6px",
                       fontSize: 11,
@@ -1976,7 +1985,7 @@ function CashflowView({
                       borderRight: "1px solid " + BORDER,
                     },
                   },
-                  semanaLabelCorta(s),
+                  semanaLabelCorta(s), ordSem.ingresos === s ? " ▼" : "",
                 ),
               ),
             ),
@@ -2107,7 +2116,9 @@ function CashflowView({
                     "div",
                     {
                       key: s,
-                      style: {
+                      onClick: () => alternarOrdSem("egresos", s),
+                      title: ordSem.egresos === s ? "Ordenado de mayor a menor por esta semana (clic para volver al orden normal)" : "Ordenar de mayor a menor por esta semana",
+                      style: { cursor: "pointer",
                         ...G,
                         padding: "8px 6px",
                         fontSize: 11,
@@ -2118,7 +2129,7 @@ function CashflowView({
                         borderRight: "1px solid " + BORDER,
                       },
                     },
-                    semanaLabelCorta(s),
+                    semanaLabelCorta(s), ordSem.egresos === s ? " ▼" : "",
                   ),
                 ),
                 React.createElement(
@@ -2415,7 +2426,7 @@ function CashflowView({
                   },
                   fmt(ae.reduce((s, b) => s + ajusteSemana(ee, b), 0)),
                 ),
-                Ht.map((s, b) => {
+                ordenarPorSemana(Ht, (c) => Number(eeRaw[c + "|" + ordSem.egresos]) || 0, ordSem.egresos).map((s, b) => {
                   const R = b % 2 === 1 ? ZEBRA : "#fff";
                   return React.createElement(
                     React.Fragment,
@@ -2581,7 +2592,9 @@ function CashflowView({
                   "div",
                   {
                     key: s,
-                    style: {
+                    onClick: () => alternarOrdSem("egresos", s),
+                    title: ordSem.egresos === s ? "Ordenado de mayor a menor por esta semana (clic para volver al orden normal)" : "Ordenar de mayor a menor por esta semana",
+                    style: { cursor: "pointer",
                       ...G,
                       padding: "8px 6px",
                       fontSize: 11,
@@ -2592,7 +2605,7 @@ function CashflowView({
                       borderRight: "1px solid " + BORDER,
                     },
                   },
-                  semanaLabelCorta(s),
+                  semanaLabelCorta(s), ordSem.egresos === s ? " ▼" : "",
                 ),
               ),
               React.createElement(
@@ -2755,7 +2768,9 @@ function CashflowView({
                       "div",
                       {
                         key: s,
-                        style: {
+                        onClick: () => alternarOrdSem("salidas", s),
+                        title: ordSem.salidas === s ? "Ordenado de mayor a menor por esta semana (clic para volver al orden normal)" : "Ordenar de mayor a menor por esta semana",
+                        style: { cursor: "pointer",
                           ...G,
                           padding: "8px 6px",
                           fontSize: 11,
@@ -2766,7 +2781,7 @@ function CashflowView({
                           borderRight: "1px solid " + BORDER,
                         },
                       },
-                      semanaLabelCorta(s),
+                      semanaLabelCorta(s), ordSem.salidas === s ? " ▼" : "",
                     ),
                   ),
                   React.createElement(
@@ -2853,7 +2868,7 @@ function CashflowView({
                     },
                     fmt(re.reduce((s, b) => s + (b.saldo - dn(b)), 0)),
                   ),
-                  $t.map((s, b) => {
+                  ordenarPorSemana($t, (c) => Do(c, ordSem.salidas), ordSem.salidas).map((s, b) => {
                     const R = s.saldo - dn(s),
                       j = !!E[s.ccId] || !!rt.trim();
                     return React.createElement(
@@ -3136,7 +3151,9 @@ function CashflowView({
                   "div",
                   {
                     key: s,
-                    style: {
+                    onClick: () => alternarOrdSem("salidas", s),
+                    title: ordSem.salidas === s ? "Ordenado de mayor a menor por esta semana (clic para volver al orden normal)" : "Ordenar de mayor a menor por esta semana",
+                    style: { cursor: "pointer",
                       ...G,
                       padding: "8px 6px",
                       fontSize: 11,
@@ -3147,7 +3164,7 @@ function CashflowView({
                       borderRight: "1px solid " + BORDER,
                     },
                   },
-                  semanaLabelCorta(s),
+                  semanaLabelCorta(s), ordSem.salidas === s ? " ▼" : "",
                 ),
               ),
               React.createElement(

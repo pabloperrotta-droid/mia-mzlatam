@@ -81,6 +81,14 @@ function regaliasPorSemana(facturas, semanas) {
     r
   );
 }
+// Sección 184: ordena de mayor a menor por el importe de una semana; las filas en 0 quedan abajo, en su orden.
+function ordenarPorSemana(lista, valor, semana) {
+  if (!semana) return lista;
+  return lista
+    .map((x, i) => ({ x, i, v: valor(x) || 0 }))
+    .sort((a, b) => (b.v !== a.v ? b.v - a.v : a.i - b.i))
+    .map((o) => o.x);
+}
 // Sección 169: fila "Ajustes de la semana" de Egresos (se carga a mano; positivo suma egresos, negativo resta).
 // Se guarda junto a las categorías de Egresos con esta clave (las categorías van en mayúsculas, no se pisan).
 const CF_AJUSTE = "Ajustes de la semana";

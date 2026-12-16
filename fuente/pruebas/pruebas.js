@@ -667,6 +667,13 @@ prueba("Pagos: filtros por número de factura y por importe", () => {
   assert.strictEqual(f.lineaCoincideFiltrosPago(l, {}), true);
 });
 
+prueba("Cashflow: ordenar filas de mayor a menor por una semana", () => {
+  const v = { A: 0, B: 500, C: 0, D: 900, E: -10 };
+  const L = ["A", "B", "C", "D", "E"];
+  assert.strictEqual(f.ordenarPorSemana(L, (x) => v[x], "2026-12-18").join(""), "DBACE");
+  assert.strictEqual(f.ordenarPorSemana(L, (x) => v[x], null), L);
+});
+
 prueba("Cuentas en los importes: =13.000/4, mitad y mitad, porcentajes", () => {
   assert.strictEqual(f.evaluarCuenta("=13.000/4"), 3250);
   assert.strictEqual(f.evaluarCuenta("=454.960/2"), 227480);

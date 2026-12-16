@@ -1964,3 +1964,9 @@ Pedido del usuario: "agregar los filtros de número de factura y por importe en 
 - [x] Campos "N° factura" (contiene el número; 22 encuentra 00002-00000022) e "Importe" (cualquiera de los importes de la línea: final, bruto, efectivo, transferencia, e-cheq o Levy; con parte del número, o exacto si tiene decimales). Se combinan con la vista elegida y con el buscador de proveedor; la ✕ los borra.
 - [x] "Por fecha pagada": en vez de una sola fecha, un desplegable con tildes por mes (mes entero) y por fecha, más "Todas" y "Ninguna". Descargar y los PDF usan las líneas visibles, como antes.
 - [x] Prueba automática. [x] Producción (OK del usuario: "subilo", 09/12 15:51).
+
+## 184. Cashflow: clic en una semana ordena de mayor a menor (16/12/2026)
+Pedido del usuario: "en ingresos, egresos y salidas, en la semana, que cuando haga clic me ordene de mayor a menor... y no ver resultados en cero en el medio".
+- [x] En Ingresos, Egresos y Salidas Semanales, clic en el título de una semana: las filas se ordenan de mayor a menor por el importe de esa semana (las que están en 0 quedan abajo, en su orden de siempre); la semana muestra ▼. Otro clic en la misma semana vuelve al orden normal. Cada solapa recuerda su propio orden. En Salidas se ordena por la suma de la obra en esa semana.
+- [x] Solo cambia el orden en pantalla: no toca datos, totales ni el Excel/PDF.
+- [x] Prueba automática. [ ] Producción (con el OK del usuario).
