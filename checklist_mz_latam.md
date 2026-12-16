@@ -1969,4 +1969,4 @@ Pedido del usuario: "agregar los filtros de número de factura y por importe en 
 Pedido del usuario: "en ingresos, egresos y salidas, en la semana, que cuando haga clic me ordene de mayor a menor... y no ver resultados en cero en el medio".
 - [x] En Ingresos, Egresos y Salidas Semanales, clic en el título de una semana: las filas se ordenan de mayor a menor por el importe de esa semana (las que están en 0 quedan abajo, en su orden de siempre); la semana muestra ▼. Otro clic en la misma semana vuelve al orden normal. Cada solapa recuerda su propio orden. En Salidas se ordena por la suma de la obra en esa semana.
 - [x] Solo cambia el orden en pantalla: no toca datos, totales ni el Excel/PDF.
-- [x] Prueba automática. [ ] Producción (con el OK del usuario).
+- [x] Prueba automática. [x] Producción (OK del usuario: "ok produccion", 16/12 11:53).
