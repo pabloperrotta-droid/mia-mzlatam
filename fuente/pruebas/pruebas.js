@@ -680,6 +680,9 @@ prueba("Obras: MZ LATAM automático baja con los proveedores y nunca queda negat
   assert.strictEqual(f.presupuestoMzLatamAutomatico(1000, 300, 400).real, 600);
   assert.strictEqual(f.presupuestoMzLatamAutomatico(1000, 1200, 1500).real, 0);
   assert.strictEqual(f.presupuestoMzLatamAutomatico(null, 0, 0).real, 0);
+  assert.strictEqual(f.esProveedorMzLatam("MZ LATAM"), true);
+  assert.strictEqual(f.esProveedorMzLatam(" Mz  Latam "), true);
+  assert.strictEqual(f.esProveedorMzLatam("MZ LATAM SRL"), false);
 });
 
 prueba("Cuentas en los importes: =13.000/4, mitad y mitad, porcentajes", () => {

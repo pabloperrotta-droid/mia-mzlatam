@@ -421,7 +421,7 @@
   // de los demás proveedores (nunca negativo; con la obra FINALIZADA, 0). Si la obra ya tiene un proveedor MZ LATAM
   // cargado, se le aplica esa cuenta; si no, aparece "MZ LATAM (estimado)". Si los proveedores reales pasan el costo
   // inicial, MZ LATAM queda en 0 y sube el costo real.
-  const esMzLatam = (p) => normalizarTexto((p && p.proveedor) || "") === "mz latam";
+  const esMzLatam = (p) => esProveedorMzLatam(p && p.proveedor);
   function cuentaMzLatam(e, lista, pagos) {
     const otros = (lista || []).filter((p) => !esMzLatam(p));
     if (e.status === "FINALIZADA") return { original: 0, real: 0 };

@@ -298,6 +298,10 @@ const tcParaAnioHistorico = (n) => (n === 2025 ? 1264 : 1450),
 // Sección 185: en las obras nuevas, MZ LATAM toma el costo inicial y va bajando a medida que se cargan proveedores
 // con presupuesto, así el total coincide con el costo inicial. Nunca negativo: el costo solo pasa el inicial con
 // presupuestos de proveedores reales.
+// normalizarTexto pasa a MAYÚSCULAS: "Mz Latam", "MZ  LATAM" o "MZ LATAM " son el mismo proveedor.
+function esProveedorMzLatam(nombre) {
+  return normalizarTexto(nombre || "") === "MZ LATAM";
+}
 function presupuestoMzLatamAutomatico(costoInicial, otrosOriginal, otrosReal) {
   const ci = Number(costoInicial) || 0;
   return { original: Math.max(ci - (Number(otrosOriginal) || 0), 0), real: Math.max(ci - (Number(otrosReal) || 0), 0) };
