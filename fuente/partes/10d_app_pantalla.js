@@ -2203,7 +2203,7 @@
               })
             : vista === "proveedores"
               ? React.createElement(ProveedoresView, {
-                  proveedoresMap: proveedoresMap,
+                  proveedoresMap: proveedoresMapEf,
                   pagosMap: pagosMap,
                   obras: co,
                   costoSubobrasMap: costoSubobrasMap,
@@ -2218,7 +2218,7 @@
                 ? React.createElement(CashflowView, {
                     obras: co,
                     facturas: g,
-                    proveedoresMap: proveedoresMap,
+                    proveedoresMap: proveedoresMapEf,
                     pagosMap: pagosMap,
                     costoSubobrasMap: costoSubobrasMap,
                     subCostoProveedoresMap: subCostoProveedoresMap,
@@ -3763,7 +3763,7 @@
                                 const e = (Tn[se] || []).find((h) => obraKey(h.cliente, h.obra) === Ot);
                                 if (!e) return null;
                                 const t = Ot,
-                                  o = proveedoresMap[t] || [],
+                                  o = proveedoresMapEf[t] || [],
                                   a = pagosMap[t] || [],
                                   r = (Do[t] || "").trim().toLowerCase(),
                                   i = a
@@ -3793,7 +3793,7 @@
                                       _idx: N,
                                     };
                                   }),
-                                  _ = Fa(t, e.cliente, e.ventaFinal, e.ventaFinalUSD, e.status),
+                                  _ = Fa(t, e.cliente, e.ventaFinal, e.ventaFinalUSD, e.status) || mzAutomaticoObra(e, t, o, a),
                                   xe = _
                                     ? [
                                         ...O,
@@ -5784,7 +5784,7 @@ Esta acción se puede deshacer con el botón "Deshacer" del menú (salvo las fac
                                                   onSave: h.esVirtualMzLatam ? () => {} : (De) => yr(t, h._idx, De),
                                                   onDelete: h.esVirtualMzLatam ? () => xr(t) : () => Sr(t, h._idx),
                                                   readOnly: !Rt,
-                                                  soloEliminar: h.esVirtualMzLatam,
+                                                  soloEliminar: h.esVirtualMzLatam || h.mzCalculado,
                                                   m2: x ? D : null,
                                                 }),
                                               ),

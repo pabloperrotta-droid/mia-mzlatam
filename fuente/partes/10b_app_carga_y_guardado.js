@@ -417,14 +417,43 @@
       Qe = qe > 0 ? Fe / qe : tipoCambio || 0;
     return { proveedor: "MZ LATAM", presupuestoOriginal: Fe, presupuesto: Fe, tc: Qe, esVirtualMzLatam: true };
   }
-  // Sección 185: MZ LATAM automático en las obras (no WU) creadas desde el 17/12/2026 (mzAutomatico).
-  function mzAutomaticoObra(e, t, h, N, otrosSubReal, ci) {
-    if (e.cliente === "WU" || !e.mzAutomatico || mzLatamOcultoMap[t] || e.status === "FINALIZADA") return null;
-    const lista = h || [];
-    if (lista.some((p) => normalizarTexto(p.proveedor || "") === "mz latam")) return null;
-    const otrosReal = lista.reduce((z, p) => z + presupuestoEfectivo(p.presupuesto, pagadoDeProveedor(N, p.proveedor)), 0) + (otrosSubReal || 0),
-      otrosOrig = lista.reduce((z, p) => z + (Number(p.presupuestoOriginal != null ? p.presupuestoOriginal : p.presupuesto) || 0), 0) + (otrosSubReal || 0),
-      mz = presupuestoMzLatamAutomatico(ci, otrosOrig, otrosReal);
+  // Sección 185 (17/12/2026, pedido del usuario): en todas las obras salvo WU, MZ LATAM = costo inicial − presupuestos
+  // de los demás proveedores (nunca negativo; con la obra FINALIZADA, 0). Si la obra ya tiene un proveedor MZ LATAM
+  // cargado, se le aplica esa cuenta; si no, aparece "MZ LATAM (estimado)". Si los proveedores reales pasan el costo
+  // inicial, MZ LATAM queda en 0 y sube el costo real.
+  const esMzLatam = (p) => normalizarTexto((p && p.proveedor) || "") === "mz latam";
+  function cuentaMzLatam(e, lista, pagos) {
+    const otros = (lista || []).filter((p) => !esMzLatam(p));
+    if (e.status === "FINALIZADA") return { original: 0, real: 0 };
+    return presupuestoMzLatamAutomatico(
+      e.costoInicial,
+      otros.reduce((z, p) => z + (Number(p.presupuestoOriginal != null ? p.presupuestoOriginal : p.presupuesto) || 0), 0),
+      otros.reduce((z, p) => z + presupuestoEfectivo(p.presupuesto, pagadoDeProveedor(pagos || [], p.proveedor)), 0),
+    );
+  }
+  const proveedoresMapEf = useMemo(() => {
+    const out = { ...proveedoresMap };
+    obras.forEach((e) => {
+      if (e.cliente === "WU") return;
+      const t = obraKey(e.cliente, e.obra),
+        lista = proveedoresMap[t];
+      if (!lista || !lista.some(esMzLatam)) return;
+      const mz = cuentaMzLatam(e, lista, pagosMap[t]);
+      let primero = true;
+      out[t] = lista.map((p) => {
+        if (!esMzLatam(p)) return p;
+        const r = primero ? { ...p, presupuestoOriginal: mz.original, presupuesto: mz.real, mzCalculado: true } : { ...p, presupuestoOriginal: 0, presupuesto: 0, mzCalculado: true };
+        primero = false;
+        return r;
+      });
+    });
+    return out;
+  }, [obras, proveedoresMap, pagosMap]);
+  function mzAutomaticoObra(e, t, lista, pagos) {
+    if (e.cliente === "WU" || mzLatamOcultoMap[t] || e.status === "FINALIZADA") return null;
+    if ((lista || []).some(esMzLatam)) return null;
+    const mz = cuentaMzLatam(e, lista, pagos);
+    if (!(mz.real > 0 || mz.original > 0)) return null;
     return { proveedor: "MZ LATAM", presupuestoOriginal: mz.original, presupuesto: mz.real, tc: e.tc || tipoCambio || 0, esVirtualMzLatam: true };
   }
   const co = useMemo(
@@ -463,7 +492,7 @@
           le = Ie ? Ge : aUsd(e.ventaOriginal, e.tc) + m + xe,
           ft = Ie ? Math.round(_ / 1.4) : e.costoInicial || 0,
           to = Ie ? Math.round(xe / 1.4) : aUsd(e.costoInicial, e.tc),
-          h = proveedoresMap[t],
+          h = proveedoresMapEf[t],
           N = pagosMap[t] || [],
           De = o.reduce((He, Je) => {
             const bt = subCostoKey(t, Je.id),
@@ -482,7 +511,7 @@
               Et.reduce((Co, $) => Co + Math.max(aUsd($.presupuesto, $.tc), pagadoUSDDeProveedor(Po, $.proveedor)), 0)
             );
           }, 0),
-          ie = Fa(t, e.cliente, Ze, le, e.status) || mzAutomaticoObra(e, t, h, N, De, ft),
+          ie = Fa(t, e.cliente, Ze, le, e.status) || mzAutomaticoObra({ ...e, costoInicial: ft }, t, h, N),
           Fe = ie ? [...(h || []), ie] : h || [],
           qe = Fe.reduce((He, Je) => {
             const bt = pagadoDeProveedor(N, Je.proveedor);
@@ -534,12 +563,12 @@
           ((mt = He + De), ($e = Je + Ce));
         } else
           ((mt =
-            h && h.length > 0
-              ? h.reduce((He, Je) => He + presupuestoEfectivo(Je.presupuesto, pagadoDeProveedor(N, Je.proveedor)), 0)
+            Fe.length > 0
+              ? Fe.reduce((He, Je) => He + presupuestoEfectivo(Je.presupuesto, pagadoDeProveedor(N, Je.proveedor)), 0)
               : e.costoFinal),
             ($e =
-              h && h.length > 0
-                ? h.reduce(
+              Fe.length > 0
+                ? Fe.reduce(
                     (He, Je) => He + Math.max(aUsd(Je.presupuesto, Je.tc), pagadoUSDDeProveedor(N, Je.proveedor)),
                     0,
                   )
@@ -573,7 +602,7 @@
           mzLatamVirtualSaldo: ie ? ie.presupuesto : 0,
         };
       }),
-    [obras, proveedoresMap, pagosMap, adicionalesMap, ordenesCompraMap, costoSubobrasMap, subCostoProveedoresMap, subCostoPagosMap, mzLatamOcultoMap, tipoCambio],
+    [obras, proveedoresMapEf, pagosMap, adicionalesMap, ordenesCompraMap, costoSubobrasMap, subCostoProveedoresMap, subCostoPagosMap, mzLatamOcultoMap, tipoCambio],
   );
   useEffect(() => {
     const e = Sa.current,
@@ -581,7 +610,7 @@
     (co.forEach((u) => {
       const m = obraKey(u.cliente, u.obra),
         x = {};
-      (proveedoresMap[m] || []).forEach((T) => {
+      (proveedoresMapEf[m] || []).forEach((T) => {
         const O = (T.proveedor || "").trim();
         if (!O) return;
         const _ = pagadoDeProveedor(pagosMap[m] || [], T.proveedor);

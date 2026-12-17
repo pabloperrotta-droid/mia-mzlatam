@@ -657,7 +657,7 @@ function CashflowView({
           });
         }),
         n.forEach((R) => {
-          if (!(R.mzLatamVirtualSaldo > 1)) return; // WU y, desde la Sección 185, las obras con MZ LATAM automático
+          if (R.cliente !== "WU" || !(R.mzLatamVirtualSaldo > 1)) return;
           const j = obraKey(R.cliente, R.obra);
           s.push({
             id: j + "|MZ LATAM (estimado)",

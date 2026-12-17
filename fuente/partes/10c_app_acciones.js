@@ -1665,7 +1665,7 @@ Esta acción no se puede deshacer con el botón "Deshacer".`,
   }
   function Ii(e) {
     const t = obraKey(e.cliente, e.obra),
-      o = proveedoresMap[t] || [],
+      o = proveedoresMapEf[t] || [],
       a = pagosMap[t] || [],
       r = g.filter((O) => O.cliente === e.cliente && O.obra === e.obra),
       i = costoSubobrasMap[t] || [],

@@ -1971,9 +1971,10 @@ Pedido del usuario: "en ingresos, egresos y salidas, en la semana, que cuando ha
 - [x] Solo cambia el orden en pantalla: no toca datos, totales ni el Excel/PDF.
 - [x] Prueba automática. [x] Producción (OK del usuario: "ok produccion", 16/12 11:53).
 
-## 185. Obras nuevas: proveedor MZ LATAM automático con el costo inicial (17/12/2026)
-Pedido del usuario: "cuando creo una obra y le pongo el costo inicial, que automáticamente me crees un proveedor MZ LATAM con el presupuesto de ese costo inicial. Cuando voy cargando proveedores con sus presupuestos, que el de MZ LATAM vaya disminuyendo para que coincida con el costo inicial. Solamente me puedo pasar cuando cargue proveedores con presupuestos genuinos".
-- [x] Las obras creadas desde ahora (no WU, que ya tiene su MZ LATAM estimado) quedan marcadas `mzAutomatico`. En Costos aparece "MZ LATAM (estimado)": Presupuesto original = costo inicial − presupuestos originales de los demás proveedores; Presupuesto real = costo inicial − presupuestos reales (o lo pagado, si es más) de los demás, incluidos los de sub obras. Nunca negativo: si los proveedores reales pasan el costo inicial, MZ LATAM queda en 0 y el costo real lo supera.
-- [x] No aparece si la obra está FINALIZADA, si ya tiene un proveedor cargado a mano llamado MZ LATAM, o si se ocultó con el 🗑 (como el de WU). Su saldo entra en Salidas Semanales como el de WU.
-- [x] Obras ya existentes: sin cambios (no tienen la marca).
+## 185. Obras (salvo WU): proveedor MZ LATAM = costo inicial − proveedores (17/12/2026)
+Pedido del usuario: "cuando creo una obra con costo inicial, que me crees un proveedor MZ LATAM con ese presupuesto; cuando voy cargando proveedores, que el de MZ LATAM vaya disminuyendo para que coincida con el costo inicial... Si ya existe el proveedor MZ Latam, ponele esa condición. Si los proveedores genuinos superan el costo inicial, queda como se cargó y sube el costo real. Para todo menos WU. Al finalizar, el costo de MZ queda en 0 y vale el de los proveedores genuinos".
+- [x] Todas las obras salvo WU. MZ LATAM: Presupuesto original = costo inicial − presupuestos originales de los demás proveedores; Presupuesto real = costo inicial − presupuestos reales (o lo pagado, si es más) de los demás. Nunca negativo: si los proveedores pasan el costo inicial, MZ LATAM queda en 0 y el costo real lo supera.
+- [x] Si la obra ya tiene un proveedor MZ LATAM cargado, se le aplica esa cuenta (sus importes cargados a mano no se borran de la base, pero no se usan; en la fila solo queda el 🗑). Si no tiene, aparece "MZ LATAM (estimado)" (se oculta con el 🗑, como el de WU).
+- [x] Obra FINALIZADA: MZ LATAM en 0; el costo es el de los proveedores (lo pagado a MZ LATAM, si hubo, sigue contando).
+- [x] El costo real de la obra (MB, tableros, EERR, Proveedores, Cashflow, Excel de la obra) usa esta cuenta. En Salidas Semanales el "MZ LATAM (estimado)" sigue siendo solo de WU; un MZ LATAM cargado entra con su saldo calculado.
 - [x] Prueba automática. [ ] Producción (con el OK del usuario).
