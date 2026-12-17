@@ -439,24 +439,20 @@
         lista = proveedoresMap[t];
       if (!lista || !lista.some(esMzLatam)) return;
       const mz = cuentaMzLatam(e, lista, pagosMap[t]);
-      const fin = e.status === "FINALIZADA";
+      // Pedido del usuario: "si lo tiene cargado, que me lo reescriba con el costo inicial menos los proveedores,
+      // como empezar de cero". Lo cargado a mano no se usa. Finalizada: 0.
       let primero = true;
       out[t] = lista.map((p) => {
         if (!esMzLatam(p)) return p;
-        // "Al menos" costo inicial − proveedores: si lo cargado a mano es más, queda lo cargado. Finalizada: 0.
-        const mo = Number(p.presupuestoOriginal) || 0,
-          mr = Number(p.presupuesto) || 0,
-          r = fin
-            ? { ...p, presupuestoOriginal: 0, presupuesto: 0 }
-            : primero
-              ? { ...p, presupuestoOriginal: Math.max(mo, mz.original), presupuesto: Math.max(mr, mz.real) }
-              : p;
+        const r = primero ? { ...p, presupuestoOriginal: mz.original, presupuesto: mz.real, mzCalculado: true } : { ...p, presupuestoOriginal: 0, presupuesto: 0, mzCalculado: true };
         primero = false;
-        return { ...r, mzCalculado: true, _manualOriginal: mo, _manualReal: mr };
+        return r;
       });
     });
     return out;
   }, [obras, proveedoresMap, pagosMap]);
+  // Las obras (salvo WU) tienen MZ LATAM como proveedor cargado (al crearlas, y el 17/12/2026 se agregó a las que no
+  // estaban finalizadas). Este estimado queda solo para una obra que no lo tenga y tenga costo sin cubrir.
   function mzAutomaticoObra(e, t, lista, pagos) {
     if (e.cliente === "WU" || mzLatamOcultoMap[t] || e.status === "FINALIZADA") return null;
     if ((lista || []).some(esMzLatam)) return null;
@@ -1192,7 +1188,6 @@
         cliente: e.cliente.toUpperCase(),
         obra: e.obra.toUpperCase(),
         status: "EN PROCESO",
-        mzAutomatico: true,
         costoInicial: o,
         costoFinal: o,
         ventaOriginal: t,
@@ -1201,6 +1196,12 @@
         anio: Number(e.anio) || /* @__PURE__ */ new Date().getFullYear(),
       },
     ]),
+      // Sección 185: toda obra nueva (salvo WU) arranca con el proveedor MZ LATAM; su presupuesto se calcula solo.
+      e.cliente.toUpperCase() !== "WU" &&
+        setProveedoresMap((a) => {
+          const k = obraKey(e.cliente.toUpperCase(), e.obra.toUpperCase());
+          return (a[k] || []).some(esMzLatam) ? a : { ...a, [k]: [...(a[k] || []), { proveedor: "MZ LATAM", presupuestoOriginal: o, presupuesto: o, tc: tipoCambio }] };
+        }),
       _t("Nueva obra: " + e.cliente.toUpperCase() + " - " + e.obra.toUpperCase()),
       ln(false));
   }
