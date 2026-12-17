@@ -439,12 +439,20 @@
         lista = proveedoresMap[t];
       if (!lista || !lista.some(esMzLatam)) return;
       const mz = cuentaMzLatam(e, lista, pagosMap[t]);
+      const fin = e.status === "FINALIZADA";
       let primero = true;
       out[t] = lista.map((p) => {
         if (!esMzLatam(p)) return p;
-        const r = primero ? { ...p, presupuestoOriginal: mz.original, presupuesto: mz.real, mzCalculado: true } : { ...p, presupuestoOriginal: 0, presupuesto: 0, mzCalculado: true };
+        // "Al menos" costo inicial − proveedores: si lo cargado a mano es más, queda lo cargado. Finalizada: 0.
+        const mo = Number(p.presupuestoOriginal) || 0,
+          mr = Number(p.presupuesto) || 0,
+          r = fin
+            ? { ...p, presupuestoOriginal: 0, presupuesto: 0 }
+            : primero
+              ? { ...p, presupuestoOriginal: Math.max(mo, mz.original), presupuesto: Math.max(mr, mz.real) }
+              : p;
         primero = false;
-        return r;
+        return { ...r, mzCalculado: true, _manualOriginal: mo, _manualReal: mr };
       });
     });
     return out;

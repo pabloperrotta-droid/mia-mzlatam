@@ -5781,10 +5781,20 @@ Esta acción se puede deshacer con el botón "Deshacer" del menú (salvo las fac
                                                   key: h.esVirtualMzLatam ? "mz-latam-virtual" : h._idx,
                                                   p: h,
                                                   index: N,
-                                                  onSave: h.esVirtualMzLatam ? () => {} : (De) => yr(t, h._idx, De),
+                                                  onSave: h.esVirtualMzLatam
+                                                    ? () => {}
+                                                    : h.mzCalculado
+                                                      ? // Sección 185: si no se tocó el importe calculado, se guarda el cargado a mano.
+                                                        (De) =>
+                                                          yr(t, h._idx, {
+                                                            ...De,
+                                                            presupuesto: Number(De.presupuesto) === Number(h.presupuesto) ? h._manualReal : De.presupuesto,
+                                                            presupuestoOriginal: Number(De.presupuestoOriginal) === Number(h.presupuestoOriginal) ? h._manualOriginal : De.presupuestoOriginal,
+                                                          })
+                                                      : (De) => yr(t, h._idx, De),
                                                   onDelete: h.esVirtualMzLatam ? () => xr(t) : () => Sr(t, h._idx),
                                                   readOnly: !Rt,
-                                                  soloEliminar: h.esVirtualMzLatam || h.mzCalculado,
+                                                  soloEliminar: h.esVirtualMzLatam,
                                                   m2: x ? D : null,
                                                 }),
                                               ),
