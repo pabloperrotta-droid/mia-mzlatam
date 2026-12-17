@@ -1977,4 +1977,4 @@ Pedido del usuario: "cuando creo una obra con costo inicial, que me crees un pro
 - [x] Obra nueva: se crea con el proveedor MZ LATAM.
 - [x] Obra FINALIZADA: MZ LATAM en 0; el costo es el de los proveedores (lo pagado a MZ LATAM, si hubo, sigue contando).
 - [x] El costo real de la obra (MB, tableros, EERR, Proveedores, Cashflow, Excel de la obra) usa esta cuenta. Salidas Semanales: el MZ LATAM cargado entra con su saldo calculado.
-- [x] Prueba automática. [ ] Agregar MZ LATAM a las obras sin él (no WU, no finalizadas) en QA y en Producción. [ ] Producción (con el OK del usuario).
+- [x] Prueba automática. [x] Agregado MZ LATAM a las obras sin él (no WU, no finalizadas): 9 en QA y 8 en Producción. [x] Producción (OK del usuario: "PASALO A PRODUCCION", 17/12 15:14).
