@@ -295,6 +295,13 @@ const tcParaAnioHistorico = (n) => (n === 2025 ? 1264 : 1450),
   pagadoUSDDeProveedor = (n, d) =>
     (n || []).filter((c) => c.proveedor === d).reduce((c, p) => c + aUsd(p.monto, p.tc), 0),
   presupuestoEfectivo = (n, d) => Math.max(n || 0, d || 0);
+// Sección 185: en las obras nuevas, MZ LATAM toma el costo inicial y va bajando a medida que se cargan proveedores
+// con presupuesto, así el total coincide con el costo inicial. Nunca negativo: el costo solo pasa el inicial con
+// presupuestos de proveedores reales.
+function presupuestoMzLatamAutomatico(costoInicial, otrosOriginal, otrosReal) {
+  const ci = Number(costoInicial) || 0;
+  return { original: Math.max(ci - (Number(otrosOriginal) || 0), 0), real: Math.max(ci - (Number(otrosReal) || 0), 0) };
+}
 function consolidarProveedores(n) {
   const d = [];
   return (

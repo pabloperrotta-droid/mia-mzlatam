@@ -674,6 +674,14 @@ prueba("Cashflow: ordenar filas de mayor a menor por una semana", () => {
   assert.strictEqual(f.ordenarPorSemana(L, (x) => v[x], null), L);
 });
 
+prueba("Obras: MZ LATAM automático baja con los proveedores y nunca queda negativo", () => {
+  assert.strictEqual(f.presupuestoMzLatamAutomatico(1000, 0, 0).real, 1000);
+  assert.strictEqual(f.presupuestoMzLatamAutomatico(1000, 300, 400).original, 700);
+  assert.strictEqual(f.presupuestoMzLatamAutomatico(1000, 300, 400).real, 600);
+  assert.strictEqual(f.presupuestoMzLatamAutomatico(1000, 1200, 1500).real, 0);
+  assert.strictEqual(f.presupuestoMzLatamAutomatico(null, 0, 0).real, 0);
+});
+
 prueba("Cuentas en los importes: =13.000/4, mitad y mitad, porcentajes", () => {
   assert.strictEqual(f.evaluarCuenta("=13.000/4"), 3250);
   assert.strictEqual(f.evaluarCuenta("=454.960/2"), 227480);

@@ -417,6 +417,16 @@
       Qe = qe > 0 ? Fe / qe : tipoCambio || 0;
     return { proveedor: "MZ LATAM", presupuestoOriginal: Fe, presupuesto: Fe, tc: Qe, esVirtualMzLatam: true };
   }
+  // Sección 185: MZ LATAM automático en las obras (no WU) creadas desde el 17/12/2026 (mzAutomatico).
+  function mzAutomaticoObra(e, t, h, N, otrosSubReal, ci) {
+    if (e.cliente === "WU" || !e.mzAutomatico || mzLatamOcultoMap[t] || e.status === "FINALIZADA") return null;
+    const lista = h || [];
+    if (lista.some((p) => normalizarTexto(p.proveedor || "") === "mz latam")) return null;
+    const otrosReal = lista.reduce((z, p) => z + presupuestoEfectivo(p.presupuesto, pagadoDeProveedor(N, p.proveedor)), 0) + (otrosSubReal || 0),
+      otrosOrig = lista.reduce((z, p) => z + (Number(p.presupuestoOriginal != null ? p.presupuestoOriginal : p.presupuesto) || 0), 0) + (otrosSubReal || 0),
+      mz = presupuestoMzLatamAutomatico(ci, otrosOrig, otrosReal);
+    return { proveedor: "MZ LATAM", presupuestoOriginal: mz.original, presupuesto: mz.real, tc: e.tc || tipoCambio || 0, esVirtualMzLatam: true };
+  }
   const co = useMemo(
     () =>
       obras.map((e) => {
@@ -472,7 +482,7 @@
               Et.reduce((Co, $) => Co + Math.max(aUsd($.presupuesto, $.tc), pagadoUSDDeProveedor(Po, $.proveedor)), 0)
             );
           }, 0),
-          ie = Fa(t, e.cliente, Ze, le, e.status),
+          ie = Fa(t, e.cliente, Ze, le, e.status) || mzAutomaticoObra(e, t, h, N, De, ft),
           Fe = ie ? [...(h || []), ie] : h || [],
           qe = Fe.reduce((He, Je) => {
             const bt = pagadoDeProveedor(N, Je.proveedor);
@@ -1145,6 +1155,7 @@
         cliente: e.cliente.toUpperCase(),
         obra: e.obra.toUpperCase(),
         status: "EN PROCESO",
+        mzAutomatico: true,
         costoInicial: o,
         costoFinal: o,
         ventaOriginal: t,
