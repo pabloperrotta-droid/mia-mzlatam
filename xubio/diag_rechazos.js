@@ -10,7 +10,7 @@ const dig = (x) => String(x || "").replace(/\D/g, "");
   n("líneas: " + ls.length);
   for (const l of ls) {
     const e = (await db.collection("xubioEstado").doc(l.id).get()).data() || {};
-    n(`estado ${e.estado || "-"} · ${String(e.mensaje || e.error || "").replace(/\d{4,}/g, "#").slice(0, 120)} · fechaPagado ${l.fechaPagado ? "sí" : "no"} · pagado ${l.pagado ? "sí" : "no"}`);
+    n(`estado ${e.estado || "-"} · ${String(e.mensaje || e.error || "").replace(/\d{4,}/g, "#").slice(0, 120)} · fechaPagado ${String(l.fechaPagado || "-")} (MIA) · centro elegido ${l.xubioCentro || l.centroXubio ? "sí" : "no"} · pagado ${l.pagado ? "sí" : "no"}`);
   }
   const op = (await db.doc("xubioConfig/op").get()).data() || {};
   n("config OP: desde " + (op.desde || "-") + " activado " + (op.activado ? new Date(op.activado).toISOString().slice(0, 10) : "-"));
