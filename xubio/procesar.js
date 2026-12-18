@@ -38,7 +38,9 @@ const AMBIENTES = [
   // partir de cuándo se despause"): nueva activación, todo lo pagado hasta ahora queda como "anterior".
   // PAUSADAS de nuevo el 21/10/2026 14:25 (pedido del usuario: "pausalo todo") hasta que Xubio confirme qué
   // tipoCuenta va para el cheque propio diferido ("Tipo de cuenta acepta valores 1, 2 ó 5"; manda 4).
-  { nombre: "prd", prefijo: "", automatico: true, ops: false, opActivacion: Date.UTC(2026, 9, 20, 18, 0) },
+  // REACTIVADAS el 18/12/2026 17:07 (OK del usuario: "activalo") tras la OP de prueba creada bien (Sección 186):
+  // nueva activación, todo lo ya pagado hasta la primera pasada queda como "anterior" (OP a mano), salvo las ya hechas.
+  { nombre: "prd", prefijo: "", automatico: true, ops: true, opActivacion: Date.UTC(2026, 11, 18, 20, 7) },
 ];
 const MAX_PEDIDOS = 40;
 const MAX_LINEAS = 40;
@@ -339,6 +341,7 @@ async function procesarOPs(amb, soloClaves) {
       if (!OP_HECHA.has(prev.estado) && prev.estado !== "anterior")
         await colOP.doc(clave).set({ estado: "anterior", mensaje: "Pagada antes de reactivar las órdenes de pago: la OP se hace a mano.", actualizado: Date.now() }, { merge: true });
     for (const [clave, ls] of Object.entries(grupos))
+      !(previas[clave] && OP_HECHA.has(previas[clave].estado)) && // Sección 186: no pisar una OP ya creada
       await colOP.doc(clave).set({
         estado: "anterior",
         mensaje: "Ya estaba pagada cuando se activó la integración: la OP se hace a mano.",
