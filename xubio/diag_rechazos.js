@@ -20,15 +20,16 @@ const fISO = (f) => { const m = String(f || "").match(/^(\d{1,2})[\/-](\d{1,2})[
     const d = (await col.doc(k).get()).data();
     if (!d || d.estado !== "creada" || !d.opId || !(d.creada > inicio)) continue;
     try {
-      const op = await xubio("GET", "/pagoBean/" + d.opId);
+      const lista = () => xubio("GET", "/pagoBean?fechaDesde=2026-12-18&fechaHasta=2026-12-18").then(comoLista);
+      const op = (await lista()).find((o) => String(o.transaccionid) === String(d.opId));
+      if (!op) { r.saltadas++; motivos.push("no aparece en Xubio"); continue; }
       const fecha = String(op.fecha || "").slice(0, 10);
       const cheques = comoLista(op.transaccionInstrumentoDePago).some((i) => i.chequePropio || i.chequeTerceros);
       if (fecha !== "2026-12-18" || cheques || String(op.numeroRecibo || "") !== String(d.opNumero || "")) {
         r.saltadas++; motivos.push("no coincide (fecha/cheques/número)"); continue;
       }
       await xubio("DELETE", "/pagoBean/" + d.opId);
-      let sigue = true;
-      try { await xubio("GET", "/pagoBean/" + d.opId); } catch (e) { sigue = !(e.status === 404 || e.status === 400 || e.status === 500); }
+      const sigue = (await lista()).some((o) => String(o.transaccionid) === String(d.opId));
       if (sigue) { r.errores++; motivos.push("después de borrar sigue apareciendo"); continue; }
       await col.doc(k).set({ estado: "anterior", mensaje: "Pagada solo con transferencia antes de activar la integración (OP a mano). La OP que MIA creó por error el 18/12 se borró de Xubio.", opBorrada: d.opNumero || null, actualizado: Date.now() }, { merge: true });
       r.borradas++;
