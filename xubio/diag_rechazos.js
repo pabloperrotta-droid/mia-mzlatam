@@ -1,34 +1,40 @@
-// 18/12/2026 (OK del usuario: "la de transferencias ya se habían hecho en Xubio, manualmente"): los pagos del 18/12
-// SOLO con transferencia quedan como "anterior" (OP hecha a mano), salvo los que MIA ya haya creado. Solo cantidades.
+// 18/12/2026 (OK del usuario: "borralas vos de ahí, si ya sabés cuáles son"): borra en Xubio las OP de pagos SOLO con
+// transferencia del 18/12 que MIA creó por error (el usuario ya las había hecho a mano). Controles por cada una
+// antes de borrar: la creó MIA hoy, el pago es solo transferencia, la OP en Xubio es de esa fecha y de ese proveedor
+// y no tiene cheques. Solo cantidades en los avisos.
 const admin = require("firebase-admin");
 admin.initializeApp({ credential: admin.credential.applicationDefault(), projectId: "mzlatam-app" });
 const db = admin.firestore();
+const { xubio, comoLista, idDe } = require("./xubio");
 const n = (s) => console.log("::notice::" + s);
 const fISO = (f) => { const m = String(f || "").match(/^(\d{1,2})[\/-](\d{1,2})[\/-](\d{4})$/); return m ? `${m[3]}-${m[2].padStart(2, "0")}-${m[1].padStart(2, "0")}` : String(f || "").slice(0, 10); };
-const HECHA = new Set(["creada", "existente"]);
 (async () => {
   const v = ((await db.doc("app/st_pagosSemanales").get()).data() || {}).v || [];
   const grupos = {};
   v.filter((l) => fISO(l.fechaPagado) === "2026-12-18").forEach((l) => { const k = String(l.cuit || "").replace(/\D/g, "") + "_2026-12-18"; (grupos[k] = grupos[k] || []).push(l); });
   const col = db.collection("xubioOP");
-  const ops = Object.fromEntries((await col.get()).docs.filter((d) => d.id.endsWith("_2026-12-18")).map((d) => [d.id, d.data()]));
-  let marcadas = 0, yaCreadasTransf = 0;
-  const g = {};
+  const inicio = Date.UTC(2026, 11, 18, 20, 10);
+  const r = { borradas: 0, saltadas: 0, errores: 0 }, motivos = [];
   for (const [k, ls] of Object.entries(grupos)) {
-    const tipo = ls.some((l) => +l.echeq > 0) ? "echeq" : ls.some((l) => +l.transferencia > 0) ? "solo_transf" : "sin_op";
-    const e = (ops[k] || {}).estado || "sin_doc";
-    if (tipo === "solo_transf") {
-      if (HECHA.has(e)) yaCreadasTransf++;
-      else if (process.env.MODO === "aplicar") {
-        await col.doc(k).set({ estado: "anterior", mensaje: "Pagada solo con transferencia antes de activar la integración: la OP se hizo a mano.", lineas: ls.map((l) => l.id), actualizado: Date.now() });
-        marcadas++;
+    if (ls.some((l) => +l.echeq > 0) || !ls.some((l) => +l.transferencia > 0)) continue; // solo transferencia
+    const d = (await col.doc(k).get()).data();
+    if (!d || d.estado !== "creada" || !d.opId || !(d.creada > inicio)) continue;
+    try {
+      const op = await xubio("GET", "/pagoBean/" + d.opId);
+      const fecha = String(op.fecha || "").slice(0, 10);
+      const cheques = comoLista(op.transaccionInstrumentoDePago).some((i) => i.chequePropio || i.chequeTerceros);
+      if (fecha !== "2026-12-18" || cheques || String(op.numeroRecibo || "") !== String(d.opNumero || "")) {
+        r.saltadas++; motivos.push("no coincide (fecha/cheques/número)"); continue;
       }
+      await xubio("DELETE", "/pagoBean/" + d.opId);
+      let sigue = true;
+      try { await xubio("GET", "/pagoBean/" + d.opId); } catch (e) { sigue = !(e.status === 404 || e.status === 400 || e.status === 500); }
+      if (sigue) { r.errores++; motivos.push("después de borrar sigue apareciendo"); continue; }
+      await col.doc(k).set({ estado: "anterior", mensaje: "Pagada solo con transferencia antes de activar la integración (OP a mano). La OP que MIA creó por error el 18/12 se borró de Xubio.", opBorrada: d.opNumero || null, actualizado: Date.now() }, { merge: true });
+      r.borradas++;
+    } catch (e) {
+      r.errores++; motivos.push(String(e.message || e).replace(/\d{4,}/g, "#").slice(0, 160));
     }
-    g[tipo + ":" + e] = (g[tipo + ":" + e] || 0) + 1;
   }
-  n(`antes: ${JSON.stringify(g)} · solo transferencia marcadas "anterior": ${marcadas} · solo transferencia que MIA ya había creado: ${yaCreadasTransf}`);
-  if (process.env.MODO === "aplicar") {
-    await db.collection("xubioPedidos").add({ accion: "pasada", estado: "pendiente", creado: Date.now(), usuario: "OP e-cheq del 18/12" });
-    n("pasada pedida (seguirá con las de e-cheq al arrancar el proceso)");
-  }
+  n("Resultado: " + JSON.stringify(r) + (motivos.length ? " · " + motivos.join(" | ").slice(0, 700) : ""));
 })().catch((e) => { console.error(e); n("ERROR " + e.message); process.exit(1); });
