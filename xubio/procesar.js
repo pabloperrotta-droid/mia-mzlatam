@@ -288,12 +288,15 @@ let avisos = 0;
 
 // ---------- Órdenes de pago (ver ordenesPago.js) ----------
 const OP_HECHA = new Set(["creada", "ya_existia", "pago_ya_aplicado"]);
-async function procesarOPs(amb) {
+// Sección 186: `soloClaves` = prueba con un pago puntual (CUIT_fecha) mientras las OP siguen pausadas: se arma y
+// crea solo esa OP; no se marca ni se toca ningún otro pago.
+async function procesarOPs(amb, soloClaves) {
   const cfgRef = db.doc(amb.prefijo + "xubioConfig/op");
   const cfgSnap = await cfgRef.get();
   let cfg = cfgSnap.exists ? cfgSnap.data() : {};
   let primeraVez = false;
-  if (!cfg.desde || (amb.opActivacion && (cfg.activado || 0) < amb.opActivacion)) {
+  if (soloClaves) cfg = { ...cfg, desde: "0000-00-00" };
+  else if (!cfg.desde || (amb.opActivacion && (cfg.activado || 0) < amb.opActivacion)) {
     // Solo se arman OP de líneas pagadas desde que se activó esto. Las que ya estaban pagadas en ese
     // momento (aunque sean de hoy) quedan como "anterior": esas OP ya se hicieron a mano.
     const hoy = new Date(Date.now() - 3 * 3600 * 1000).toISOString().slice(0, 10);
@@ -310,6 +313,8 @@ async function procesarOPs(amb) {
   if (!lineas.length) return;
   const grupos = {};
   for (const l of lineas) (grupos[claveGrupo(l)] = grupos[claveGrupo(l)] || []).push(l);
+  if (soloClaves) for (const k of Object.keys(grupos)) !soloClaves.includes(k) && delete grupos[k];
+  if (!Object.keys(grupos).length) return;
 
   const colOP = db.collection(amb.prefijo + "xubioOP");
   const previas = {};
@@ -562,6 +567,11 @@ async function pasada(amb, conOP) {
   if (amb.automatico) await procesarLineas(amb);
   if (conOP && amb.automatico && amb.ops !== false)
     await procesarOPs(amb).catch((e) => console.error(`[${amb.nombre}] OP:`, (e && e.message) || e));
+  else if (amb.automatico && amb.nombre === "prd") {
+    // Sección 186: OP de prueba (xubioConfig/op.prueba = ["CUIT_fecha"]) aunque las OP estén pausadas.
+    const prueba = ((await db.doc("xubioConfig/op").get()).get("prueba") || []).filter(Boolean);
+    if (prueba.length) await procesarOPs(amb, prueba).catch((e) => console.error(`[${amb.nombre}] OP prueba:`, (e && e.message) || e));
+  }
 }
 const dormir = (ms) => new Promise((ok) => setTimeout(ok, ms));
 

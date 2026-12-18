@@ -1979,3 +1979,8 @@ Pedido del usuario: "cuando creo una obra con costo inicial, que me crees un pro
 - [x] El costo real de la obra (MB, tableros, EERR, Proveedores, Cashflow, Excel de la obra) usa esta cuenta. Salidas Semanales: el MZ LATAM cargado entra con su saldo calculado.
 - [x] Prueba automática. [x] Agregado MZ LATAM a las obras sin él (no WU, no finalizadas): 9 en QA y 8 en Producción. [x] Producción (OK del usuario: "PASALO A PRODUCCION", 17/12 15:14).
 - [x] 17/12 15:21, aviso del usuario (SHANGAI · UNICENTER: MZ LATAM seguía igual al costo inicial). Error: se comparaba el nombre con "mz latam" pero normalizarTexto lo pasa a mayúsculas, así que nunca reconocía el MZ LATAM cargado. Arreglado con esProveedorMzLatam (prueba automática). [x] Producción (OK del usuario: "pasalo", 17/12 15:30).
+
+## 186. Xubio: orden de pago de prueba con un solo pago (18/12/2026)
+Xubio avisó (15/12) que resolvió el rechazo del tipo de cuenta de los e-cheqs (Sección 132). El usuario: "probemos Xubio... hacer la orden de pago con esos cheques y con transferencia".
+- [x] Con las OP pausadas (`ops: false`), si `xubioConfig/op.prueba` tiene grupos "CUIT_fecha de pago", la pasada (18 hs o "⇪ Mandar a Xubio ahora") arma y crea en Xubio SOLO esas OP. No marca ni toca ningún otro pago.
+- [ ] Prueba: ANDRES, factura 00002-00000026 (falta: centro de costo en Xubio y fecha de pago 18/12, la de emisión de los e-cheqs).
