@@ -7,6 +7,13 @@ const n = (s) => console.log("::notice::" + s);
 const CLAVE = "20332214153_2026-12-18";
 const tapar = (x) => String(x || "").replace(/\d{4,}/g, "#");
 (async () => {
+  if (process.env.MODO === "limpiar") {
+    await db.doc("xubioConfig/op").set({ prueba: [] }, { merge: true });
+    const d = (await db.collection("xubioOP").doc(CLAVE).get()).data() || {};
+    const ch = (await db.collection("echeqs").where("cuit", "==", "20332214153").get()).docs.map((x) => x.data());
+    n(`prueba desactivada · OP ${d.estado} · e-cheqs asignados ${ch.filter((c) => c.asignadoA === CLAVE).length}/${ch.length}`);
+    return;
+  }
   if (process.env.MODO === "activar") {
     await db.doc("xubioConfig/op").set({ prueba: [CLAVE] }, { merge: true });
     await db.collection("xubioPedidos").add({ accion: "pasada", estado: "pendiente", creado: Date.now(), usuario: "prueba OP" });
