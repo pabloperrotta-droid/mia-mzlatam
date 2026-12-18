@@ -346,7 +346,15 @@ function centroDeLinea(p, centros) {
 
 }
 
+// Sección 187 (18/12/2026, OK del usuario): si en Observaciones la línea menciona una nota de crédito y la factura en
+// Xubio es MAYOR que el importe de Pagos (se pagó el neto), se le pone igual el centro de costo y se avisa.
+const mencionaNotaCredito = (obs) => /\bN\s*\/?\s*C\b|nota\s+de\s+cr[eé]dito/i.test(String(obs || ""));
 async function asignarCentroCosto(p) {
+  const res = await asignarCentroCostoFactura(p);
+  if (p._notaNC && res && ["ok", "ya_estaba", "servicio_no_aceptado"].includes(res.estado)) res.mensaje = (res.mensaje || "") + " " + p._notaNC;
+  return res;
+}
+async function asignarCentroCostoFactura(p) {
   const r = await buscarFactura(p);
   if (r.estado !== "encontrada") return r;
   // Chequeo previo 1 (pedido del usuario): el importe final de la factura en Xubio tiene que coincidir
@@ -354,7 +362,9 @@ async function asignarCentroCosto(p) {
   if (p.importeMia != null && p.importeMia !== "") {
     const enXubio = Number(r.comprobante.importetotal) || 0;
     const enMia = Number(p.importeMia) || 0;
-    if (Math.abs(enXubio - enMia) > 1)
+    if (Math.abs(enXubio - enMia) > 1 && enXubio > enMia && mencionaNotaCredito(p.observaciones))
+      p._notaNC = "Con nota de crédito: la factura " + r.comprobante.numeroDocumento + " en Xubio es de " + plata(enXubio) + " y en Pagos de " + plata(enMia) + " (neto de la NC que dice Observaciones).";
+    else if (Math.abs(enXubio - enMia) > 1)
       return {
         estado: "importe_no_coincide",
         mensaje:
@@ -776,4 +786,4 @@ function limpiarCaches() {
   proveedoresCache = null;
 }
 
-module.exports = { listarPorFechas, limpiarCaches, facturaYaAplicada, resumenFacturas, xubio, buscarFactura, buscarProveedor, fechaXubio, comoLista, idDe, modelosOP, diagnosticoPruebaOP, diagnosticoPagos, diagnostico, asignarCentroCosto, dividirFacturaEnCentros, renglonesDivididos, centrosDeCosto, productosCompra, buscarProducto, CENTRO_GASTOS_GENERALES, partesNumero, normalizar };
+module.exports = { mencionaNotaCredito, listarPorFechas, limpiarCaches, facturaYaAplicada, resumenFacturas, xubio, buscarFactura, buscarProveedor, fechaXubio, comoLista, idDe, modelosOP, diagnosticoPruebaOP, diagnosticoPagos, diagnostico, asignarCentroCosto, dividirFacturaEnCentros, renglonesDivididos, centrosDeCosto, productosCompra, buscarProducto, CENTRO_GASTOS_GENERALES, partesNumero, normalizar };

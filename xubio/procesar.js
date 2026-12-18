@@ -246,6 +246,7 @@ async function procesarLineas(amb) {
           })
         : await asignarCentroCosto({
             ...camposLinea(l, importePorFactura[claveFactura(l)]),
+            observaciones: texto(l.observaciones, 200),
             productoXubio: servicioDe(l),
             centroAnterior: (e && e.centro) || "",
             simular: !!amb.simular,
