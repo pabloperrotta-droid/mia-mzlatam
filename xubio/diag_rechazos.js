@@ -9,6 +9,11 @@ const fISO = (f) => { const m = String(f || "").match(/^(\d{1,2})[\/-](\d{1,2})[
   const v = ((await db.doc("app/st_pagosSemanales").get()).data() || {}).v || [];
   const l = v.find((x) => String(x.factura || "").replace(/\D/g, "").endsWith("1400076100"));
   if (!l) return n("no encontrada");
+  if (process.env.MODO === "reintentar") {
+    await db.collection("xubioEstado").doc(l.id).set({ forzar: true }, { merge: true });
+    n("reintento pedido");
+    await new Promise((r) => setTimeout(r, 150000));
+  }
   const e = (await db.collection("xubioEstado").doc(l.id).get()).data() || {};
   n(`línea: estado ${e.estado} · ${tapar(e.mensaje).slice(0, 250)}`);
   const k = String(l.cuit || "").replace(/\D/g, "") + "_" + fISO(l.fechaPagado);
