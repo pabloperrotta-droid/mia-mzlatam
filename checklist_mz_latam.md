@@ -1994,4 +1994,4 @@ Caso: factura A-00014-00076100 en Xubio $150.257,61 y en Pagos $4.224,11 (neto d
 Pedido del usuario: "en ajustes, todos los ajustes anteriores a la semana actual, ponerlos en 0. Y mostrame a partir de la semana que tenga algún dato que no esté pago en egresos".
 - [x] "Ajustes de la semana": los de semanas anteriores a la actual valen 0 (no suman en egresos ni en el saldo) y su celda muestra "—". Los valores no se borran de la base.
 - [x] Cashflow arranca en la semana más vieja que tenga algo SIN PAGAR (sin tildar "pag.") en Egresos, si es anterior a la semana elegida; hasta el final de siempre. Si se navega a semanas futuras, como antes.
-- [x] Prueba automática. [ ] Producción (con el OK del usuario).
+- [x] Prueba automática. [x] Producción (OK del usuario: "ok subilo", 21/12 13:36).
