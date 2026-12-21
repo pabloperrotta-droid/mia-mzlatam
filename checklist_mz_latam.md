@@ -1989,3 +1989,9 @@ Xubio avisó (15/12) que resolvió el rechazo del tipo de cuenta de los e-cheqs 
 ## 187. Xubio: factura con nota de crédito (importe neto en Pagos) (18/12/2026)
 Caso: factura A-00014-00076100 en Xubio $150.257,61 y en Pagos $4.224,11 (neto de una NC anotada en Observaciones): "importe no coincide" → sin centro de costo → la OP de las 7 facturas del proveedor quedaba esperando. OK del usuario: "ESTA PERFECTO".
 - [x] Si Observaciones menciona una nota de crédito ("NC", "N/C", "nota de crédito") y la factura en Xubio es mayor que el importe de Pagos, se le pone igual el centro de costo y el servicio; el mensaje dice "Con nota de crédito: ... (neto de la NC que dice Observaciones)". Sin NC mencionada, la diferencia sigue frenando.
+
+## 188. Cashflow: ajustes pasados en 0 y arranque en la semana con egresos sin pagar (21/12/2026)
+Pedido del usuario: "en ajustes, todos los ajustes anteriores a la semana actual, ponerlos en 0. Y mostrame a partir de la semana que tenga algún dato que no esté pago en egresos".
+- [x] "Ajustes de la semana": los de semanas anteriores a la actual valen 0 (no suman en egresos ni en el saldo) y su celda muestra "—". Los valores no se borran de la base.
+- [x] Cashflow arranca en la semana más vieja que tenga algo SIN PAGAR (sin tildar "pag.") en Egresos, si es anterior a la semana elegida; hasta el final de siempre. Si se navega a semanas futuras, como antes.
+- [x] Prueba automática. [ ] Producción (con el OK del usuario).

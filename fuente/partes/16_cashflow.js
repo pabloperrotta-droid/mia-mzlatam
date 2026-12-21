@@ -531,7 +531,10 @@ function CashflowView({
   }
   const [Ot, no] = useState(false),
     Kt = useRef(Array.from({ length: 7 }, () => React.createRef())).current,
-    ae = useMemo(() => generarSemanas(oo, semanasDeCashflow(oo)), [oo]),
+    ae = useMemo(() => {
+      const x = inicioCashflowConEgresosPendientes(oo, ee);
+      return generarSemanas(x.inicio, x.cantidad);
+    }, [oo, ee]),
     regMap = useMemo(() => regaliasPorSemana(d, ae), [d, ae]),
     Qt = useMemo(() => {
       const s = fechaAObjetoDate(fechaHoyArgentinaDDMMAAAA());
@@ -2385,7 +2388,9 @@ function CashflowView({
                       key: j,
                       style: { padding: "7px 6px 2px", borderBottom: "2px solid " + BORDER, borderRight: "1px solid " + BORDER, background: "#FBF7EA" },
                     },
-                    g
+                    fechaAObjetoDate(j) < fechaAObjetoDate(semanaActualCf())
+                      ? React.createElement("div", { style: { textAlign: "right", fontSize: 11, color: MUTED }, title: "Semana pasada: los ajustes de semanas anteriores a la actual valen 0" }, "—")
+                      : g
                       ? React.createElement(MilesInput, {
                           className: "cf-cell-input",
                           style: { ...go, textAlign: "right", fontSize: 11.5, color: v < 0 ? GREEN : undefined },

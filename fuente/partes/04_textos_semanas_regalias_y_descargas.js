@@ -92,8 +92,30 @@ function ordenarPorSemana(lista, valor, semana) {
 // Sección 169: fila "Ajustes de la semana" de Egresos (se carga a mano; positivo suma egresos, negativo resta).
 // Se guarda junto a las categorías de Egresos con esta clave (las categorías van en mayúsculas, no se pisan).
 const CF_AJUSTE = "Ajustes de la semana";
-function ajusteSemana(valores, s) {
+// Sección 188 (21/12/2026): los ajustes de semanas anteriores a la actual valen 0 (pedido del usuario).
+function semanaActualCf(hoy) {
+  return dateAFechaStr(viernesDeLaSemana(fechaAObjetoDate(hoy || fechaHoyArgentinaDDMMAAAA()) || new Date()));
+}
+function ajusteSemana(valores, s, hoy) {
+  const d = fechaAObjetoDate(s),
+    actual = fechaAObjetoDate(semanaActualCf(hoy));
+  if (d && actual && d < actual) return 0;
   return Number((valores || {})[CF_AJUSTE + "|" + s]) || 0;
+}
+// Sección 188: Cashflow arranca en la semana más vieja que tenga algo SIN PAGAR en Egresos (sin contar los
+// ajustes), si es anterior a la semana elegida; si no, en la elegida. Devuelve { inicio, cantidad }.
+function inicioCashflowConEgresosPendientes(elegida, egresosSinPagar, hoy) {
+  const actual = semanaActualCf(hoy),
+    dElegida = fechaAObjetoDate(elegida),
+    dActual = fechaAObjetoDate(actual);
+  const base = { inicio: elegida, cantidad: semanasDeCashflow(elegida) };
+  if (!dElegida || !dActual || dElegida > dActual) return base; // mirando semanas futuras: como antes
+  const soloEgresos = Object.fromEntries(Object.entries(egresosSinPagar || {}).filter(([k]) => !k.startsWith(CF_AJUSTE + "|")));
+  const prev = semanasAnterioresConDatos([soloEgresos], elegida);
+  if (!prev.length) return base;
+  const ini = dateAFechaStr(viernesDeLaSemana(fechaAObjetoDate(prev[0])));
+  const extra = Math.round((dElegida - fechaAObjetoDate(ini)) / (7 * 864e5));
+  return { inicio: ini, cantidad: base.cantidad + Math.max(extra, 0) };
 }
 function regaliaPendiente(mapa, pagadas, s) {
   const x = mapa[s];

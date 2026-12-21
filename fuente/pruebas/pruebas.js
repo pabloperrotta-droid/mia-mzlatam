@@ -685,6 +685,18 @@ prueba("Obras: MZ LATAM automático baja con los proveedores y nunca queda negat
   assert.strictEqual(f.esProveedorMzLatam("MZ LATAM SRL"), false);
 });
 
+prueba("Cashflow: ajustes de semanas pasadas valen 0 y arranca en la semana con egresos sin pagar", () => {
+  const v = { "Ajustes de la semana|11/12/2026": 500, "Ajustes de la semana|25/12/2026": 700 };
+  assert.strictEqual(f.semanaActualCf("21/12/2026"), "25/12/2026");
+  assert.strictEqual(f.ajusteSemana(v, "11/12/2026", "21/12/2026"), 0);
+  assert.strictEqual(f.ajusteSemana(v, "25/12/2026", "21/12/2026"), 700);
+  const eg = { "SUELDOS|04/12/2026": 100, "Ajustes de la semana|27/11/2026": 9, "CHEQUES|18/12/2026": 0 };
+  const r = f.inicioCashflowConEgresosPendientes("25/12/2026", eg, "21/12/2026");
+  assert.strictEqual(r.inicio, "04/12/2026");
+  assert.strictEqual(r.cantidad, f.inicioCashflowConEgresosPendientes("25/12/2026", {}, "21/12/2026").cantidad + 3);
+  assert.strictEqual(f.inicioCashflowConEgresosPendientes("08/01/2027", eg, "21/12/2026").inicio, "08/01/2027");
+});
+
 prueba("Cuentas en los importes: =13.000/4, mitad y mitad, porcentajes", () => {
   assert.strictEqual(f.evaluarCuenta("=13.000/4"), 3250);
   assert.strictEqual(f.evaluarCuenta("=454.960/2"), 227480);
