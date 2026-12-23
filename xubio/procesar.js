@@ -352,7 +352,24 @@ async function procesarOPs(amb, soloClaves) {
     console.log(`[${amb.nombre}] OP: activación, ${Object.keys(grupos).length} grupos ya pagados quedan como anteriores`);
     return;
   }
-  for (const [clave, ls] of Object.entries(grupos)) {
+  for (const [claveBase, lsTodas] of Object.entries(grupos)) {
+    // Sección 189 (23/12/2026): si el grupo ya tiene su OP pero después se marcaron pagadas otras líneas del mismo
+    // proveedor y fecha, esas van en una OP aparte ("clave#2", "#3"...). Antes quedaban sin OP.
+    const hechas = Object.entries(previas).filter(([k, d]) => (k === claveBase || k.startsWith(claveBase + "#")) && (OP_HECHA.has(d.estado) || d.estado === "anterior"));
+    let clave = claveBase,
+      ls = lsTodas,
+      lineasPrevias = [];
+    if (hechas.length) {
+      if (hechas.some(([, d]) => d.estado === "anterior")) continue; // hecha a mano: lo nuevo también va a mano
+      const yaEn = new Set(hechas.flatMap(([, d]) => d.lineas || []));
+      const nuevas = lsTodas.filter((l) => !yaEn.has(l.id));
+      if (!nuevas.length) continue;
+      lineasPrevias = lsTodas.filter((l) => yaEn.has(l.id));
+      ls = nuevas;
+      let k = 2;
+      while (previas[claveBase + "#" + k] && (OP_HECHA.has(previas[claveBase + "#" + k].estado) || previas[claveBase + "#" + k].estado === "anterior")) k++;
+      clave = claveBase + "#" + k;
+    }
     const prev = previas[clave];
     if (prev && (OP_HECHA.has(prev.estado) || prev.estado === "anterior")) continue;
     // Sección 127: sin E-Cheq ni transferencia no hay OP (efectivo y Diego Levy van sin orden de pago).
@@ -360,11 +377,11 @@ async function procesarOPs(amb, soloClaves) {
       if (prev) await colOP.doc(clave).delete();
       continue;
     }
-    const [cuit, fecha] = clave.split("_");
+    const [cuit, fecha] = claveBase.split("_");
     const suyos = cheques.filter((c) => c.cuit === cuit && c.fechaEmision === fecha && (!c.asignadoA || c.asignadoA === clave));
     let r;
     try {
-      r = await armarOP(ls, suyos, estadosCentro, sinRet(ls[0]));
+      r = await armarOP(ls, suyos, estadosCentro, sinRet(ls[0]), lineasPrevias);
     } catch (e) {
       r = { estado: "error", mensaje: texto((e && e.message) || e, 500) };
     }

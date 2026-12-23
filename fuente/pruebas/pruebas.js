@@ -697,6 +697,15 @@ prueba("Cashflow: ajustes de semanas pasadas valen 0 y arranca en la semana con 
   assert.strictEqual(f.inicioCashflowConEgresosPendientes("08/01/2027", eg, "21/12/2026").inicio, "08/01/2027");
 });
 
+prueba("OP: la línea marcada pagada después de la OP del día va en una OP aparte", () => {
+  const l1 = { id: "a", cuit: "20-1-6", fechaPagado: "23-12-2026" }, l2 = { id: "b", cuit: "20-1-6", fechaPagado: "23-12-2026" };
+  const ops = { "2016_2026-12-23": { estado: "creada", lineas: ["a"] } };
+  assert.strictEqual(f.opDeLinea(ops, l1).estado, "creada");
+  assert.strictEqual(f.opDeLinea(ops, l2).estado, "pendiente_aparte");
+  ops["2016_2026-12-23#2"] = { estado: "creada", lineas: ["b"] };
+  assert.strictEqual(f.opDeLinea(ops, l2), ops["2016_2026-12-23#2"]);
+});
+
 prueba("Cuentas en los importes: =13.000/4, mitad y mitad, porcentajes", () => {
   assert.strictEqual(f.evaluarCuenta("=13.000/4"), 3250);
   assert.strictEqual(f.evaluarCuenta("=454.960/2"), 227480);

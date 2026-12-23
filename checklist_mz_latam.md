@@ -1995,3 +1995,9 @@ Pedido del usuario: "en ajustes, todos los ajustes anteriores a la semana actual
 - [x] "Ajustes de la semana": los de semanas anteriores a la actual valen 0 (no suman en egresos ni en el saldo) y su celda muestra "—". Los valores no se borran de la base.
 - [x] Cashflow arranca en la semana más vieja que tenga algo SIN PAGAR (sin tildar "pag.") en Egresos, si es anterior a la semana elegida; hasta el final de siempre. Si se navega a semanas futuras, como antes.
 - [x] Prueba automática. [x] Producción (OK del usuario: "ok subilo", 21/12 13:36).
+
+## 189. OP aparte para líneas marcadas pagadas después de la OP del día (23/12/2026)
+Caso: PATRICIA (SKINKO · PORTAL SALTA), 23/12: dos facturas (00003-00000152 por $13.043.291,80 y 00003-00000151 por $2.684.869), mismo CUIT y fecha. La OP se creó solo con la de $13M (la otra se marcó pagada después) y la segunda quedaba sin OP aunque mostraba "OP ✓".
+- [x] Si el proveedor y la fecha ya tienen OP y aparecen líneas nuevas, van en una OP aparte (`clave#2`, `#3`…), con sus propios cheques (los no asignados). Retención: se calcula sobre todas juntas y se descuenta la que ya se hizo (el mínimo no imponible no se descuenta dos veces). Si la del día fue "anterior" (a mano), lo nuevo también.
+- [x] Pagos: cada línea muestra la OP que la incluye; si la del día ya está hecha y la línea no está, "⏳ OP aparte pendiente".
+- [x] Prueba automática. [ ] Producción (con el OK del usuario).

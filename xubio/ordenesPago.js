@@ -54,7 +54,10 @@ function retencion(lineas) {
  * `estadosCentro`: resultado del centro de costo por línea (xubioEstado).
  * `cheques`: e-cheqs del banco disponibles para este CUIT y fecha.
  */
-async function armarOP(lineas, cheques, estadosCentro, sinRetenciones = false) {
+// Sección 189: `lineasPrevias` = líneas del mismo proveedor y fecha que ya tienen su OP (esta es una OP aparte para
+// las que se marcaron pagadas después). La retención se calcula sobre todas juntas y se descuenta la que ya se hizo,
+// así el mínimo no imponible no se descuenta dos veces.
+async function armarOP(lineas, cheques, estadosCentro, sinRetenciones = false, lineasPrevias = []) {
   const l0 = lineas[0];
   const cuit = soloDigitos(l0.cuit);
   const fecha = fechaISO(l0.fechaPagado);
@@ -92,7 +95,14 @@ async function armarOP(lineas, cheques, estadosCentro, sinRetenciones = false) {
   const efectivo = lineas.reduce((s, l) => s + num(l.efectivo), 0);
   const diegoLevy = lineas.reduce((s, l) => s + num(l.diegoLevy), 0);
   // Sección 172: proveedor con exclusión de retenciones (tabla de Proveedores de Pagos).
-  const ret = sinRetenciones ? { mat: 0, mo: 0, retMat: 0, retMo: 0, total: 0 } : retencion(lineas);
+  let ret = sinRetenciones ? { mat: 0, mo: 0, retMat: 0, retMo: 0, total: 0 } : retencion(lineas);
+  if (!sinRetenciones && lineasPrevias.length) {
+    const todas = retencion([...lineasPrevias, ...lineas]),
+      antes = retencion(lineasPrevias),
+      retMat = r2(Math.max(todas.retMat - antes.retMat, 0)),
+      retMo = r2(Math.max(todas.retMo - antes.retMo, 0));
+    ret = { mat: r2(todas.mat - antes.mat), mo: r2(todas.mo - antes.mo), retMat, retMo, total: r2(retMat + retMo) };
+  }
   const retEnCheques = echeq > 0 ? ret.total : 0;
   const retEnTransf = echeq > 0 ? 0 : transf > 0 ? ret.total : 0;
   const retAplicada = retEnCheques + retEnTransf;

@@ -272,7 +272,7 @@ function XubioEstadoCelda({ linea: l, puedeEditar, onElegirCentro }) {
     [abierto, setAbierto] = React.useState(false),
     e = st.estados[l.id],
     { falta, vigente, bien, espera, icono, titulo, sinFactura } = xubioClase(l, e),
-    opTodo = l.fechaPagado ? st.ops[xubioClaveOP(l)] : null,
+    opTodo = l.fechaPagado ? opDeLinea(st.ops, l) : null,
     op = opTodo && opTodo.estado !== "anterior" ? opTodo : null,
     opInfo = op ? XUBIO_OP_ESTADOS[op.estado] || ["•", op.estado, MUTED] : null,
     reintentar = () => {
@@ -445,9 +445,22 @@ function xubioFechaISO(s) {
 function xubioClaveOP(l) {
   return String(l.cuit || "").replace(/\D/g, "") + "_" + xubioFechaISO(l.fechaPagado);
 }
+// Sección 189: la OP de una línea es la del proveedor y fecha que la incluye (puede haber una OP aparte "#2"
+// para las líneas marcadas pagadas después). Si la OP del día ya está hecha y la línea no está, va en otra.
+function opDeLinea(ops, l) {
+  const base = xubioClaveOP(l),
+    del = Object.entries(ops || {}).filter(([k]) => k === base || k.startsWith(base + "#"));
+  const suya = del.find(([, d]) => (d.lineas || []).includes(l.id));
+  if (suya) return suya[1];
+  const b = (ops || {})[base];
+  if (b && (b.estado === "creada" || b.estado === "ya_existia" || b.estado === "existente"))
+    return { estado: "pendiente_aparte", mensaje: "Esta línea se marcó pagada después de crear la OP del día: va en una OP aparte en la próxima pasada (18 hs o \"Mandar a Xubio ahora\")." };
+  return b || null;
+}
 const XUBIO_OP_ESTADOS = {
   creada: ["🧾", "OP creada en Xubio", "#1A7F37"],
   anterior: ["–", "OP hecha a mano (ya estaba pagada al activar la integración)", MUTED],
+  pendiente_aparte: ["⏳", "OP aparte pendiente (línea marcada pagada después de la OP del día)", "#B7791F"],
   ya_existia: ["🧾", "OP ya estaba en Xubio", "#1A7F37"],
   pago_ya_aplicado: ["–", "El pago ya fue aplicado anteriormente en Xubio (OP hecha a mano): no se emitió la OP", "#9A6700"],
   creando: ["⏳", "Creando la OP…", "#9A6700"],
