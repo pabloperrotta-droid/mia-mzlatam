@@ -2000,4 +2000,4 @@ Pedido del usuario: "en ajustes, todos los ajustes anteriores a la semana actual
 Caso: PATRICIA (SKINKO · PORTAL SALTA), 23/12: dos facturas (00003-00000152 por $13.043.291,80 y 00003-00000151 por $2.684.869), mismo CUIT y fecha. La OP se creó solo con la de $13M (la otra se marcó pagada después) y la segunda quedaba sin OP aunque mostraba "OP ✓".
 - [x] Si el proveedor y la fecha ya tienen OP y aparecen líneas nuevas, van en una OP aparte (`clave#2`, `#3`…), con sus propios cheques (los no asignados). Retención: se calcula sobre todas juntas y se descuenta la que ya se hizo (el mínimo no imponible no se descuenta dos veces). Si la del día fue "anterior" (a mano), lo nuevo también.
 - [x] Pagos: cada línea muestra la OP que la incluye; si la del día ya está hecha y la línea no está, "⏳ OP aparte pendiente".
-- [x] Prueba automática. [ ] Producción (con el OK del usuario).
+- [x] Prueba automática. [x] Producción (OK del usuario: "Sí, por favor. Hacer el cambio y modificar la orden de pago emitida y hacerla bien", 23/12 16:12). Para PATRICIA: se borra de Xubio la OP que tenía solo la factura 152 y MIA crea una sola OP con las dos.
