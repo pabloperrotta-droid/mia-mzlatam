@@ -387,9 +387,11 @@ function confirmarBorrarComentarioCf(texto) {
 function fijarPrimeraColumnaCf(raiz) {
   if (!raiz) return;
   raiz.querySelectorAll("[data-fija-izq]").forEach((grid) => {
+    const x0 = grid.getBoundingClientRect().left;
     for (const c of grid.children) {
       if (c.dataset.fijaListo) continue;
-      if (!c.offsetWidth || c.offsetLeft > 2 || c.offsetWidth > 300) continue;
+      const r = c.getBoundingClientRect();
+      if (!r.width || r.left - x0 > 2 || r.width > 300) continue;
       c.dataset.fijaListo = "1";
       c.style.position = "sticky";
       c.style.left = "0px";

@@ -229,7 +229,8 @@ const SUB_CASHFLOW = ["Ingresos", "Egresos", "Salidas Semanales"];
     await pagina.evaluate(() => { const b = [...document.querySelectorAll("button")].find((x) => x.textContent.trim() === "Simular"); b && b.click(); });
     await pagina.waitForTimeout(500);
     const r = await pagina.evaluate(() => [...document.querySelectorAll("[data-fija-izq]")].map((g) => {
-      const t = [...g.children].find((c) => /^(Ingresos|TOTAL INGRESOS SIMULADOS|LÍNEA DE VENTA SIMULADA)/.test(c.textContent.trim()));
+      const x0 = g.getBoundingClientRect().left;
+      const t = [...g.children].find((c) => { const b = c.getBoundingClientRect(); return c.textContent.trim() && b.width && b.width <= 300 && b.left - x0 <= 2; });
       return t ? getComputedStyle(t).position : "sin título";
     }));
     if (!r.length || r.some((x) => x !== "sticky")) throw new Error("Columna izquierda: " + JSON.stringify(r));
