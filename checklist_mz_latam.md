@@ -2022,4 +2022,4 @@ Caso: PATRICIA (SKINKO · PORTAL SALTA), 23/12: dos facturas (00003-00000152 por
 
 ## 193. Cashflow Ingresos: la columna TOTAL también queda fija (28/12/2026) — QA
 - [x] Pedido del usuario (captura con TOTAL marcado): al desplazar las semanas, en Ingresos quedan fijos cliente, RESTA y ahora también TOTAL (fila de total, filas de clientes y encabezado flotante).
-- [ ] Producción: pendiente del OK del usuario.
+- [x] En Producción el 28/12 (OK del usuario: "si").
