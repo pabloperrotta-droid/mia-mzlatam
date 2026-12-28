@@ -2019,3 +2019,7 @@ Caso: PATRICIA (SKINKO · PORTAL SALTA), 23/12: dos facturas (00003-00000152 por
 - [x] Causa probable: la 188 arranca en la semana más vieja con egresos sin pagar, y contaba también importes de categorías de Egresos ya borradas (al borrar la fila el importe queda guardado pero no se ve en ningún lado).
 - [x] Ahora solo cuentan las categorías de Egresos que se ven. Los importes viejos no se borran.
 - [x] En Producción el 28/12 (OK del usuario: "Ok, pasó la producción. Está todo.").
+
+## 193. Cashflow Ingresos: la columna TOTAL también queda fija (28/12/2026) — QA
+- [x] Pedido del usuario (captura con TOTAL marcado): al desplazar las semanas, en Ingresos quedan fijos cliente, RESTA y ahora también TOTAL (fila de total, filas de clientes y encabezado flotante).
+- [ ] Producción: pendiente del OK del usuario.

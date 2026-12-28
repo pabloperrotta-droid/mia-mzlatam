@@ -378,6 +378,7 @@ function TildePagadoCf({ clave, valor, pagados, setPagados, puedeEditar }) {
     pag ? "pagado" : "pag.",
   );
 }
+// Sección 193: en Ingresos, además del nombre y RESTA, la columna TOTAL queda fija (left 380).
 // Sección 190: en los paneles CASH y SIMULACIÓN DE CASH la columna de títulos de la izquierda queda fija
 // al desplazar las semanas (las celdas de la primera columna pasan a "sticky"; las filas de ancho completo no).
 // Sección 190: un comentario no se borra sin confirmar (botón "Borrar comentario" o guardarlo vacío).
@@ -1548,7 +1549,7 @@ function CashflowView({
                     "div",
                     {
                       style: {
-                        ...G,
+                        ...y, left: 380,
                         padding: "8px 6px",
                         fontSize: 11,
                         fontWeight: 700,
@@ -1618,6 +1619,9 @@ function CashflowView({
                     "div",
                     {
                       style: {
+                        position: "sticky",
+                        left: 380,
+                        zIndex: 1,
                         padding: "7px 6px",
                         fontSize: 12.5,
                         fontWeight: 700,
@@ -1704,6 +1708,9 @@ function CashflowView({
                         "div",
                         {
                           style: {
+                            position: "sticky",
+                            left: 380,
+                            zIndex: 1,
                             padding: "6px 6px",
                             fontSize: 12,
                             textAlign: "right",
@@ -1857,6 +1864,9 @@ function CashflowView({
                         "div",
                         {
                           style: {
+                            position: "sticky",
+                            left: 380,
+                            zIndex: 1,
                             padding: "6px 6px",
                             fontSize: 12,
                             textAlign: "right",
@@ -1989,7 +1999,7 @@ function CashflowView({
                 "div",
                 {
                   style: {
-                    ...G,
+                    ...y, left: 380,
                     padding: "8px 6px",
                     fontSize: 11,
                     fontWeight: 700,
