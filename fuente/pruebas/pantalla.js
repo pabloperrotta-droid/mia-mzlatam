@@ -223,6 +223,17 @@ const SUB_CASHFLOW = ["Ingresos", "Egresos", "Salidas Semanales"];
     await pagina.setInputFiles('input[type="file"][accept=".xlsx,.xls,.csv"]', tmp);
     await pagina.waitForFunction(() => /no se reconoció ninguna semana/.test(document.body.innerText), null, { timeout: 10000 });
   });
+  await control("Cashflow → CASH y SIMULACIÓN: la columna de títulos de la izquierda queda fija", async () => {
+    await clic("Cashflow");
+    await clic("Ingresos");
+    await pagina.evaluate(() => { const b = [...document.querySelectorAll("button")].find((x) => x.textContent.trim() === "Simular"); b && b.click(); });
+    await pagina.waitForTimeout(500);
+    const r = await pagina.evaluate(() => [...document.querySelectorAll("[data-fija-izq]")].map((g) => {
+      const t = [...g.children].find((c) => /^(Ingresos|TOTAL INGRESOS SIMULADOS|LÍNEA DE VENTA SIMULADA)/.test(c.textContent.trim()));
+      return t ? getComputedStyle(t).position : "sin título";
+    }));
+    if (!r.length || r.some((x) => x !== "sticky")) throw new Error("Columna izquierda: " + JSON.stringify(r));
+  });
   await control("Cashflow → Imprimir Cash real y simulado (PDF)", async () => {
     await clic("Cashflow");
     await clic("Ingresos");

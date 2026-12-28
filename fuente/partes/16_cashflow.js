@@ -378,6 +378,27 @@ function TildePagadoCf({ clave, valor, pagados, setPagados, puedeEditar }) {
     pag ? "pagado" : "pag.",
   );
 }
+// Sección 190: en los paneles CASH y SIMULACIÓN DE CASH la columna de títulos de la izquierda queda fija
+// al desplazar las semanas (las celdas de la primera columna pasan a "sticky"; las filas de ancho completo no).
+// Sección 190: un comentario no se borra sin confirmar (botón "Borrar comentario" o guardarlo vacío).
+function confirmarBorrarComentarioCf(texto) {
+  return window.confirm("¿Seguro que querés borrar este comentario?" + (texto ? "\n\n\"" + String(texto).slice(0, 300) + "\"" : ""));
+}
+function fijarPrimeraColumnaCf(raiz) {
+  if (!raiz) return;
+  raiz.querySelectorAll("[data-fija-izq]").forEach((grid) => {
+    for (const c of grid.children) {
+      if (c.dataset.fijaListo) continue;
+      if (!c.offsetWidth || c.offsetLeft > 2 || c.offsetWidth > 300) continue;
+      c.dataset.fijaListo = "1";
+      c.style.position = "sticky";
+      c.style.left = "0px";
+      c.style.zIndex = c.style.zIndex || "1";
+      const bg = getComputedStyle(c).backgroundColor;
+      (!bg || bg === "transparent" || bg === "rgba(0, 0, 0, 0)") && (c.style.background = "#fff");
+    }
+  });
+}
 function CashflowView({
   obras: n,
   facturas: d,
@@ -469,6 +490,7 @@ function CashflowView({
   function Ve() {
     if (!kt) return;
     const s = jt.trim();
+    if (!s && k[kt.clave] && !confirmarBorrarComentarioCf(k[kt.clave])) return;
     (L((b) => {
       const R = { ...b };
       return (s ? (R[kt.clave] = s) : delete R[kt.clave], R);
@@ -477,6 +499,7 @@ function CashflowView({
   }
   function bo() {
     kt &&
+      confirmarBorrarComentarioCf(k[kt.clave]) &&
       (L((s) => {
         const b = { ...s };
         return (delete b[kt.clave], b);
@@ -492,6 +515,7 @@ function CashflowView({
   function ge() {
     if (!l) return;
     const s = U.trim();
+    if (!s && ne[l.clave] && !confirmarBorrarComentarioCf(ne[l.clave])) return;
     (Be((b) => {
       const R = { ...b };
       return (s ? (R[l.clave] = s) : delete R[l.clave], R);
@@ -500,6 +524,7 @@ function CashflowView({
   }
   function Ke() {
     l &&
+      confirmarBorrarComentarioCf(ne[l.clave]) &&
       (Be((s) => {
         const b = { ...s };
         return (delete b[l.clave], b);
@@ -515,6 +540,7 @@ function CashflowView({
   function pt() {
     if (!Y) return;
     const s = be.trim();
+    if (!s && Pe[Y.clave] && !confirmarBorrarComentarioCf(Pe[Y.clave])) return;
     (ye((b) => {
       const R = { ...b };
       return (s ? (R[Y.clave] = s) : delete R[Y.clave], R);
@@ -523,12 +549,14 @@ function CashflowView({
   }
   function Io() {
     Y &&
+      confirmarBorrarComentarioCf(Pe[Y.clave]) &&
       (ye((s) => {
         const b = { ...s };
         return (delete b[Y.clave], b);
       }),
       se(null));
   }
+  const raizCfRef = useRef(null);
   const [Ot, no] = useState(false),
     Kt = useRef(Array.from({ length: 7 }, () => React.createRef())).current,
     ae = useMemo(() => {
@@ -1265,9 +1293,10 @@ function CashflowView({
       no(false);
     }
   }
+  useLayoutEffect(() => fijarPrimeraColumnaCf(raizCfRef.current));
   return React.createElement(
     "div",
-    { style: { padding: "22px 28px" } },
+    { ref: raizCfRef, style: { padding: "22px 28px" } },
     React.createElement(
       "style",
       null,
@@ -3270,6 +3299,7 @@ function CashflowView({
         React.createElement(
           "div",
           {
+            "data-fija-izq": 1,
             style: {
               display: "grid",
               gridTemplateColumns: "260px repeat(" + ae.length + ", 110px)",
@@ -3825,6 +3855,7 @@ function CashflowView({
           React.createElement(
             "div",
             {
+              "data-fija-izq": 1,
               style: {
                 display: "grid",
                 gridTemplateColumns: "260px repeat(" + ae.length + ", 110px) 40px",
@@ -4115,6 +4146,7 @@ function CashflowView({
           React.createElement(
             "div",
             {
+              "data-fija-izq": 1,
               style: {
                 display: "grid",
                 gridTemplateColumns: "260px repeat(" + ae.length + ", 110px)",
