@@ -2006,4 +2006,4 @@ Caso: PATRICIA (SKINKO · PORTAL SALTA), 23/12: dos facturas (00003-00000152 por
 - [x] En los paneles CASH (resumen) y SIMULACIÓN DE CASH (líneas simuladas y cash con simulación), la columna de títulos de la izquierda queda fija al desplazar las semanas hacia los costados.
 - [x] Un comentario del Cashflow (Ingresos, Egresos, categorías) no se borra sin confirmar: "Borrar comentario" o guardarlo vacío pide "¿Seguro que querés borrar este comentario?" mostrando el texto.
 - [x] Control de pantalla nuevo en CI: la primera columna de esas grillas queda "sticky".
-- [ ] Producción: pendiente del OK del usuario.
+- [x] En Producción el 28/12 (OK del usuario: "PASALO").
