@@ -562,9 +562,9 @@ function CashflowView({
   const [Ot, no] = useState(false),
     Kt = useRef(Array.from({ length: 7 }, () => React.createRef())).current,
     ae = useMemo(() => {
-      const x = inicioCashflowConEgresosPendientes(oo, ee);
+      const x = inicioCashflowConEgresosPendientes(oo, ee, void 0, Z);
       return generarSemanas(x.inicio, x.cantidad);
-    }, [oo, ee]),
+    }, [oo, ee, Z]),
     regMap = useMemo(() => regaliasPorSemana(d, ae), [d, ae]),
     Qt = useMemo(() => {
       const s = fechaAObjetoDate(fechaHoyArgentinaDDMMAAAA());

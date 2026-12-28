@@ -723,6 +723,10 @@ prueba("Cashflow: ajustes de semanas pasadas valen 0 y arranca en la semana con 
   assert.strictEqual(r.inicio, "04/12/2026");
   assert.strictEqual(r.cantidad, f.inicioCashflowConEgresosPendientes("25/12/2026", {}, "21/12/2026").cantidad + 3);
   assert.strictEqual(f.inicioCashflowConEgresosPendientes("08/01/2027", eg, "21/12/2026").inicio, "08/01/2027");
+  // 192: un importe de una categoría borrada (no se ve) no hace arrancar antes
+  const eg2 = { "BORRADA|04/09/2026": 100, "SUELDOS|11/12/2026": 5 };
+  assert.strictEqual(f.inicioCashflowConEgresosPendientes("25/12/2026", eg2, "21/12/2026", ["SUELDOS"]).inicio, "11/12/2026");
+  assert.strictEqual(f.inicioCashflowConEgresosPendientes("25/12/2026", { "BORRADA|04/09/2026": 100 }, "21/12/2026", ["SUELDOS"]).inicio, "25/12/2026");
 });
 
 prueba("OP: la línea marcada pagada después de la OP del día va en una OP aparte", () => {

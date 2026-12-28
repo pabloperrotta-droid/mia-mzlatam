@@ -2013,3 +2013,9 @@ Caso: PATRICIA (SKINKO · PORTAL SALTA), 23/12: dos facturas (00003-00000152 por
 - [x] Ahora se mueven también (moverClavesObra): comentarios de Ingresos (de la fila y de cada semana), tildes de pagado del Cashflow, MZ LATAM oculto y los días de pago del cliente (si el cliente cambia de nombre y no tiene otras obras). Nunca pisa un dato que ya esté en el nombre nuevo.
 - [x] Prueba unitaria nueva.
 - [ ] Producción: pendiente del OK del usuario.
+
+## 192. Cashflow arrancaba en semanas viejas sin datos a la vista (28/12/2026) — QA
+- [x] Aviso del usuario: Ingresos, Egresos y Salidas mostraban desde septiembre, sin nada cargado en esas semanas.
+- [x] Causa probable: la 188 arranca en la semana más vieja con egresos sin pagar, y contaba también importes de categorías de Egresos ya borradas (al borrar la fila el importe queda guardado pero no se ve en ningún lado).
+- [x] Ahora solo cuentan las categorías de Egresos que se ven. Los importes viejos no se borran.
+- [ ] Producción: pendiente del OK del usuario.

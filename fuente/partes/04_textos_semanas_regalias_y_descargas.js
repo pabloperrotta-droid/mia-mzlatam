@@ -104,13 +104,18 @@ function ajusteSemana(valores, s, hoy) {
 }
 // Sección 188: Cashflow arranca en la semana más vieja que tenga algo SIN PAGAR en Egresos (sin contar los
 // ajustes), si es anterior a la semana elegida; si no, en la elegida. Devuelve { inicio, cantidad }.
-function inicioCashflowConEgresosPendientes(elegida, egresosSinPagar, hoy) {
+// Sección 192: `categorias` (opcional) = las categorías de Egresos que se ven. Un importe de una categoría que ya
+// no está (se borró la fila) no se ve en ninguna parte, así que no hace arrancar el Cashflow en semanas viejas.
+function inicioCashflowConEgresosPendientes(elegida, egresosSinPagar, hoy, categorias) {
   const actual = semanaActualCf(hoy),
     dElegida = fechaAObjetoDate(elegida),
     dActual = fechaAObjetoDate(actual);
   const base = { inicio: elegida, cantidad: semanasDeCashflow(elegida) };
   if (!dElegida || !dActual || dElegida > dActual) return base; // mirando semanas futuras: como antes
-  const soloEgresos = Object.fromEntries(Object.entries(egresosSinPagar || {}).filter(([k]) => !k.startsWith(CF_AJUSTE + "|")));
+  const soloEgresos = Object.fromEntries(Object.entries(egresosSinPagar || {}).filter(
+      ([k]) => !k.startsWith(CF_AJUSTE + "|") && (!Array.isArray(categorias) || categorias.includes(k.slice(0, k.lastIndexOf("|")))),
+    ),
+  );
   const prev = semanasAnterioresConDatos([soloEgresos], elegida);
   if (!prev.length) return base;
   const ini = dateAFechaStr(viernesDeLaSemana(fechaAObjetoDate(prev[0])));
