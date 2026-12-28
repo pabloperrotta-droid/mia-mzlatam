@@ -1022,6 +1022,15 @@ Esta acción no se puede deshacer con el botón "Deshacer".`,
           return ((_[m] = _[e]), delete _[e], _);
         });
       (x(setProveedoresMap), x(setPagosMap), x(setAdicionalesMap), x(setOrdenesCompraMap), x(setCostoSubobrasMap));
+      // Sección 191: los comentarios y tildes del Cashflow y el MZ LATAM oculto siguen a la obra renombrada.
+      const mover = (T) => T((O) => moverClavesObra(O, o, a, r, i));
+      (mover(setCfIngresosComentarios), mover(setCfPagados), mover(setMzLatamOcultoMap));
+      r !== o &&
+        setCfDiasPagoCliente((O) =>
+          O && O[o] != null && !obras.some((xo) => xo.cliente === o && obraKey(xo.cliente, xo.obra) !== e) && O[r] == null
+            ? (({ [o]: vv, ...resto }) => ({ ...resto, [r]: vv }))(O)
+            : O,
+        );
       const D = (T) =>
         T((O) => {
           const _ = e + "::subCosto::",

@@ -396,6 +396,35 @@ function normOC(n) {
 }
 // Sección 174: el buscador de sub obras también busca por número de orden de compra (pedido del usuario: "que
 // también me deje buscar por número de orden de compra y me traiga todas las subobras con ese número").
+// Sección 191: al cambiar el nombre del cliente o del centro de costo de una obra, todo lo del Cashflow que
+// cuelga de esa obra (comentarios, tildes de pagado, MZ LATAM oculto...) pasa al nombre nuevo. Devuelve el mismo
+// objeto si no había nada que mover. Si en el nombre nuevo ya hay algo en la misma clave, se conserva lo que había
+// en el nombre viejo solo si el nuevo está vacío (nunca se pisa un dato).
+function moverClavesObra(mapa, clienteViejo, obraVieja, clienteNuevo, obraNueva) {
+  if (!mapa || typeof mapa !== "object") return mapa;
+  const e = clienteViejo + "|" + obraVieja,
+    m = clienteNuevo + "|" + obraNueva;
+  if (e === m) return mapa;
+  const prefijos = [
+    ["pf|" + e + "|", "pf|" + m + "|"],
+    ["cc|" + e + "::subCosto::", "cc|" + m + "::subCosto::"],
+    ["cc|" + e + "|", "cc|" + m + "|"],
+    [e + "::subCosto::", m + "::subCosto::"],
+    [e + "|", m + "|"],
+  ];
+  let out = mapa;
+  for (const k of Object.keys(mapa)) {
+    let nueva = null;
+    if (k === e) nueva = m;
+    else for (const [pv, pn] of prefijos) if (k.startsWith(pv)) { nueva = pn + k.slice(pv.length); break; }
+    if (nueva == null) continue;
+    out === mapa && (out = { ...mapa });
+    const vacio = (v) => v == null || v === "" || (typeof v === "string" && !v.trim());
+    vacio(out[nueva]) && (out[nueva] = mapa[k]);
+    delete out[k];
+  }
+  return out;
+}
 function subObraCoincideBusqueda(sc, texto) {
   const q = normalizarTexto(texto || "");
   if (!q) return true;

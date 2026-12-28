@@ -26,7 +26,7 @@ prueba("Retención EUROLAMP (OP X-0001-00002753) = $248.199,20", () => {
   cerca(r.retGanChe, 248199.2);
   assert.strictEqual(r.retGanTransf, 0);
 });
-prueba("Markup de SHANGAI ITUZAINGO (MB 23,3%) = 30,3%", () => {
+prueba("Markup de CLIENTE1 ITUZAINGO (MB 23,3%) = 30,3%", () => {
   const mb = ((198549994 - 152360474) / 198549994) * 100;
   cerca(f.markupDeMb(mb), 30.3, 0.05);
 });
@@ -641,6 +641,34 @@ prueba("OC de WU: los adicionales de las sub obras se suman a su orden de compra
   assert.strictEqual(r["2640000500"].monto, 7);
   assert.strictEqual(r["2640000999"].monto, 5);
   assert.strictEqual(r["2640000999"].existente, false);
+});
+
+prueba("Renombrar obra: comentarios y tildes del Cashflow pasan al nombre nuevo (191)", () => {
+  const c = {
+    "pf|CLIENTE1|LOCAL|_nota": "nota de la obra",
+    "pf|CLIENTE1|LOCAL|2026-12-19": "semana",
+    "cc|CLIENTE1|LOCAL|2026-12-19": "x",
+    "CLIENTE1|LOCAL|PROV1|2026-12-19": "y",
+    "CLIENTE1|LOCAL::subCosto::A|B": "z",
+    "CLIENTE1|LOCAL": true,
+    "CLIENTE1|LOCAL 2|_nota": "otra obra",
+    "f123|_nota": "factura",
+  };
+  const r = f.moverClavesObra(c, "CLIENTE1", "LOCAL", "CLIENTE1", "CLIENTE1 LOCAL");
+  assert.strictEqual(r["pf|CLIENTE1|CLIENTE1 LOCAL|_nota"], "nota de la obra");
+  assert.strictEqual(r["pf|CLIENTE1|CLIENTE1 LOCAL|2026-12-19"], "semana");
+  assert.strictEqual(r["cc|CLIENTE1|CLIENTE1 LOCAL|2026-12-19"], "x");
+  assert.strictEqual(r["CLIENTE1|CLIENTE1 LOCAL|PROV1|2026-12-19"], "y");
+  assert.strictEqual(r["CLIENTE1|CLIENTE1 LOCAL::subCosto::A|B"], "z");
+  assert.strictEqual(r["CLIENTE1|CLIENTE1 LOCAL"], true);
+  assert.strictEqual(r["CLIENTE1|LOCAL 2|_nota"], "otra obra");
+  assert.strictEqual(r["f123|_nota"], "factura");
+  assert.ok(!("pf|CLIENTE1|LOCAL|_nota" in r));
+  // no pisa lo que ya hay en el nombre nuevo
+  const r2 = f.moverClavesObra({ "pf|A|B|_nota": "viejo", "pf|A|C|_nota": "nuevo" }, "A", "B", "A", "C");
+  assert.strictEqual(r2["pf|A|C|_nota"], "nuevo");
+  const sin = { "f1|_nota": "x" };
+  assert.strictEqual(f.moverClavesObra(sin, "A", "B", "A", "C"), sin);
 });
 
 prueba("Sub obras: el buscador encuentra por nombre o por número de orden de compra", () => {

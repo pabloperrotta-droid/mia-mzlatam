@@ -2007,3 +2007,9 @@ Caso: PATRICIA (SKINKO · PORTAL SALTA), 23/12: dos facturas (00003-00000152 por
 - [x] Un comentario del Cashflow (Ingresos, Egresos, categorías) no se borra sin confirmar: "Borrar comentario" o guardarlo vacío pide "¿Seguro que querés borrar este comentario?" mostrando el texto.
 - [x] Control de pantalla nuevo en CI: la primera columna de esas grillas queda "sticky".
 - [x] En Producción el 28/12 (OK del usuario: "PASALO").
+
+## 191. Renombrar obra: el Cashflow conserva comentarios y tildes (28/12/2026) — QA
+- [x] Causa encontrada (aviso del usuario): al cambiar el nombre del cliente o del centro de costo se movían los importes de Ingresos y Salidas, pero NO los comentarios de Ingresos, las tildes de pagado ni el MZ LATAM oculto: quedaban colgados del nombre viejo y dejaban de verse.
+- [x] Ahora se mueven también (moverClavesObra): comentarios de Ingresos (de la fila y de cada semana), tildes de pagado del Cashflow, MZ LATAM oculto y los días de pago del cliente (si el cliente cambia de nombre y no tiene otras obras). Nunca pisa un dato que ya esté en el nombre nuevo.
+- [x] Prueba unitaria nueva.
+- [ ] Producción: pendiente del OK del usuario.
