@@ -90,6 +90,7 @@ const camposLinea = (l, importeMia) => ({
   centroCosto: texto(l.centroCosto),
   subObra: texto(l.subObra),
   centroCostoXubio: texto(l.centroCostoXubio),
+  facturaA: typeof l.facturaA === "boolean" ? l.facturaA : void 0, // Sección 195
 });
 
 // Sección 152: tipo de servicio de Xubio de cada proveedor (tabla "Proveedores — Actividad y Factura" de Pagos,

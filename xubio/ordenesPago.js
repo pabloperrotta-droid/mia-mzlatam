@@ -69,7 +69,7 @@ async function armarOP(lineas, cheques, estadosCentro, sinRetenciones = false, l
   for (const l of lineas) {
     const e = estadosCentro[l.id];
     if (!e || !["ok", "ya_estaba", "simulacion"].includes(e.estado)) sinCentro.push(l.factura);
-    const f = await buscarFactura({ cuit, factura: l.factura, fecha: l.fechaPagado });
+    const f = await buscarFactura({ cuit, factura: l.factura, fecha: l.fechaPagado, facturaA: typeof l.facturaA === "boolean" ? l.facturaA : void 0, importeMia: l.importe });
     if (f.estado !== "encontrada")
       return { ...res, estado: "falta_factura", mensaje: "Factura " + l.factura + ": " + (f.mensaje || f.estado) };
     facturas.push({ linea: l.id, numero: f.comprobante.numeroDocumento, id: f.comprobante.transaccionid, total: f.comprobante.importetotal });

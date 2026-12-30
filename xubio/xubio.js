@@ -240,7 +240,12 @@ async function buscarProveedorXubio(cuitDig) {
   return (await proveedoresCache).find((x) => cuitsDe(x).includes(cuitDig)) || null;
 }
 
-async function buscarFactura({ cuit, factura, fecha }) {
+// Sección 195: letra de un comprobante de Xubio (A, B, C, M...), sacada de "A-00004-00000020" o del campo letra.
+function letraComprobante(c) {
+  const m = /^\s*([A-Z])\s*-/i.exec(String((c && c.numeroDocumento) || ""));
+  return (m ? m[1] : String((c && c.letra) || "").trim()).toUpperCase() || null;
+}
+async function buscarFactura({ cuit, factura, fecha, facturaA, importeMia }) {
   const cuitDig = soloDigitos(cuit);
   if (!cuitDig) return { estado: "falta_cuit", mensaje: "La línea de Pagos no tiene CUIT del proveedor." };
   const buscada = partesNumero(factura);
@@ -269,7 +274,25 @@ async function buscarFactura({ cuit, factura, fecha }) {
   });
   // Si además hay notas de débito u otros con el mismo número, manda la factura (tipo 1).
   const soloFacturas = candidatasTodas.filter((c) => Number(c.tipo) === 1);
-  const candidatas = soloFacturas.length ? soloFacturas : candidatasTodas;
+  let candidatas = soloFacturas.length ? soloFacturas : candidatasTodas;
+  // Sección 195 (pedido del usuario): un proveedor puede tener en Xubio el mismo número como factura A y como C.
+  // Si la línea tiene "Factura A" tildado se mira solo la A; si no está tildado, solo las que no son A.
+  if (typeof facturaA === "boolean" && candidatas.length) {
+    const porLetra = candidatas.filter((c) => !letraComprobante(c) || (letraComprobante(c) === "A") === facturaA);
+    if (!porLetra.length)
+      return {
+        estado: "factura_no_encontrada",
+        mensaje:
+          "No se encontró en Xubio la factura " + (facturaA ? "A " : "(no A) ") + factura + " de " + (prov.nombre || prov.razonSocial) +
+          ". Con ese número hay: " + candidatas.map((c) => c.numeroDocumento).join(", ") + (facturaA ? " (en Pagos está tildado Factura A)." : " (en Pagos no está tildado Factura A)."),
+      };
+    candidatas = porLetra;
+  }
+  // Si siguen quedando varias, manda la que tiene el mismo importe que Pagos.
+  if (candidatas.length > 1 && importeMia != null && importeMia !== "") {
+    const mismoImporte = candidatas.filter((c) => Math.abs((Number(c.importetotal) || 0) - (Number(importeMia) || 0)) <= 1);
+    if (mismoImporte.length === 1) candidatas = mismoImporte;
+  }
   if (candidatas.length === 0)
     return {
       estado: "factura_no_encontrada",
@@ -311,6 +334,7 @@ function buscarCentro(centros, nombres) {
   return null;
 }
 
+const fechaCorta = (f) => { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(f || "")); return m ? m[3] + "/" + m[2] + "/" + m[1] : String(f); };
 const plata = (v) => "$" + (Number(v) || 0).toLocaleString("es-AR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
 // Centro de costo de Xubio que corresponde a una línea de Pagos (no crea ninguno). { cc } o { error }.
@@ -373,7 +397,7 @@ async function asignarCentroCostoFactura(p) {
       return {
         estado: "importe_no_coincide",
         mensaje:
-          "Importe no coincide: la factura " + r.comprobante.numeroDocumento + " en Xubio es de " + plata(enXubio) +
+          "Importe no coincide: la factura " + r.comprobante.numeroDocumento + (r.comprobante.fecha ? " (del " + fechaCorta(r.comprobante.fecha) + ")" : "") + " en Xubio es de " + plata(enXubio) +
           " y en Pagos de " + plata(enMia) + ". No se le puso el centro de costo.",
         factura: resumenComprobante(r.comprobante),
       };
@@ -792,4 +816,4 @@ function limpiarCaches() {
   for (const k of Object.keys(proveedorPorCuit)) delete proveedorPorCuit[k];
 }
 
-module.exports = { mencionaNotaCredito, listarPorFechas, limpiarCaches, facturaYaAplicada, resumenFacturas, xubio, buscarFactura, buscarProveedor, fechaXubio, comoLista, idDe, modelosOP, diagnosticoPruebaOP, diagnosticoPagos, diagnostico, asignarCentroCosto, dividirFacturaEnCentros, renglonesDivididos, centrosDeCosto, productosCompra, buscarProducto, CENTRO_GASTOS_GENERALES, partesNumero, normalizar };
+module.exports = { letraComprobante, mencionaNotaCredito, listarPorFechas, limpiarCaches, facturaYaAplicada, resumenFacturas, xubio, buscarFactura, buscarProveedor, fechaXubio, comoLista, idDe, modelosOP, diagnosticoPruebaOP, diagnosticoPagos, diagnostico, asignarCentroCosto, dividirFacturaEnCentros, renglonesDivididos, centrosDeCosto, productosCompra, buscarProducto, CENTRO_GASTOS_GENERALES, partesNumero, normalizar };
