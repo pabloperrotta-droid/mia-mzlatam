@@ -2023,3 +2023,9 @@ Caso: PATRICIA (SKINKO · PORTAL SALTA), 23/12: dos facturas (00003-00000152 por
 ## 193. Cashflow Ingresos: la columna TOTAL también queda fija (28/12/2026) — QA
 - [x] Pedido del usuario (captura con TOTAL marcado): al desplazar las semanas, en Ingresos quedan fijos cliente, RESTA y ahora también TOTAL (fila de total, filas de clientes y encabezado flotante).
 - [x] En Producción el 28/12 (OK del usuario: "si").
+
+## 194. Xubio: "proveedor no está en Xubio" quedaba fijo (30/12/2026) — Producción (proceso de Xubio, OK del usuario: "SUBILO")
+- [x] Aviso del usuario: un proveedor figuraba "no está en Xubio (se reintenta solo)" con muchos intentos, aunque sus facturas ya estaban cargadas en Xubio.
+- [x] Causa en el código: la búsqueda de proveedor por CUIT guardaba también el "no encontrado" y nunca se limpiaba mientras el proceso seguía corriendo, así que los reintentos repetían el mismo resultado sin volver a preguntarle a Xubio.
+- [x] Ahora "no encontrado" no se guarda y la búsqueda por CUIT se limpia en cada pasada.
+- [ ] Si después del reinicio sigue sin encontrarlo, revisar que el CUIT del proveedor en Xubio sea el mismo que en MIA.

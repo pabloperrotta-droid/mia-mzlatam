@@ -220,9 +220,14 @@ const cuitsDe = (p) =>
     .filter(Boolean);
 let proveedoresCache = null;
 const proveedorPorCuit = {};
+// Sección 194: "no encontrado" no se guarda: si el proveedor se da de alta en Xubio (o se corrige su CUIT)
+// mientras el proceso sigue corriendo, el próximo intento lo encuentra. Antes el "no está" quedaba fijo hasta
+// que se reiniciaba el proceso, aunque el proveedor ya existiera.
 async function buscarProveedor(cuitDig) {
   if (!(cuitDig in proveedorPorCuit)) proveedorPorCuit[cuitDig] = buscarProveedorXubio(cuitDig);
-  return proveedorPorCuit[cuitDig];
+  const p = await proveedorPorCuit[cuitDig].catch(() => null);
+  if (!p) delete proveedorPorCuit[cuitDig];
+  return p;
 }
 async function buscarProveedorXubio(cuitDig) {
   const guiones = cuitDig.length === 11 ? cuitDig.slice(0, 2) + "-" + cuitDig.slice(2, 10) + "-" + cuitDig.slice(10) : cuitDig;
@@ -784,6 +789,7 @@ function limpiarCaches() {
   for (const k of Object.keys(cacheListas)) delete cacheListas[k];
   centrosCache = null;
   proveedoresCache = null;
+  for (const k of Object.keys(proveedorPorCuit)) delete proveedorPorCuit[k];
 }
 
 module.exports = { mencionaNotaCredito, listarPorFechas, limpiarCaches, facturaYaAplicada, resumenFacturas, xubio, buscarFactura, buscarProveedor, fechaXubio, comoLista, idDe, modelosOP, diagnosticoPruebaOP, diagnosticoPagos, diagnostico, asignarCentroCosto, dividirFacturaEnCentros, renglonesDivididos, centrosDeCosto, productosCompra, buscarProducto, CENTRO_GASTOS_GENERALES, partesNumero, normalizar };
